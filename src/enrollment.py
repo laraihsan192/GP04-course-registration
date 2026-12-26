@@ -6,6 +6,10 @@ class EnrollmentRejected(Exception):
     """A rule prevented the requested enrollment change."""
 
 
+class RetakeConfirmationRequired(Exception):
+    """The student needs to confirm enrollment in a course already passed."""
+
+
 def verify_prerequisites(connection, student, course):
     missing = connection.execute(
         """SELECT required_code FROM prerequisite
@@ -47,7 +51,7 @@ def check_conflicts(connection, student, section_id):
         )
 
 
-def register(connection, student, section_id, registration_open):
+def register(connection, student, section_id, registration_open, *, confirm_repeat=False):
     if not registration_open:
         raise EnrollmentRejected("Registration period is closed.")
     target = connection.execute(
@@ -65,6 +69,8 @@ def register(connection, student, section_id, registration_open):
     verify_prerequisites(connection, student, target["code"])
     check_seats(connection, section_id)
     check_conflicts(connection, student, section_id)
+    if not confirm_repeat and store.prior_pass(connection, student, section_id):
+        raise RetakeConfirmationRequired
     connection.execute("INSERT INTO enrollment VALUES (?, ?)", (student, section_id))
 
 

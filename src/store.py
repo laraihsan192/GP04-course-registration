@@ -31,6 +31,7 @@ SCHEMA = (
     """CREATE TABLE IF NOT EXISTS passed_course (
         student TEXT NOT NULL REFERENCES student(username),
         code TEXT NOT NULL REFERENCES course(code),
+        completed_term TEXT,
         PRIMARY KEY (student, code)
     )""",
     """CREATE TABLE IF NOT EXISTS enrollment (
@@ -100,6 +101,9 @@ def initialize(database):
     with connect(database) as connection, write(connection):
         for statement in SCHEMA:
             connection.execute(statement)
+        columns = connection.execute("PRAGMA table_info(passed_course)")
+        if not any(column["name"] == "completed_term" for column in columns):
+            connection.execute("ALTER TABLE passed_course ADD COLUMN completed_term TEXT")
         for username, password in (
             ("leen", "demo-student"), ("S1002", "demo123"), ("S1003", "demo123"),
         ):
@@ -143,6 +147,16 @@ def normalize_meetings(connection):
 
 def search(connection, query):
     return connection.execute(SEARCH, (query, query)).fetchall()
+
+
+def prior_pass(connection, student, section_id):
+    return connection.execute(
+        """SELECT c.code, c.name, s.number, p.completed_term
+           FROM section AS s JOIN course AS c ON c.code = s.code
+           JOIN passed_course AS p ON p.code = s.code AND p.student = ?
+           WHERE s.id = ?""",
+        (student, section_id),
+    ).fetchone()
 
 
 def timetable(connection, student):

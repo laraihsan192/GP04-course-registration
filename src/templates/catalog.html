@@ -3,6 +3,23 @@
 {% block content %}
 <section>
   <h1>Course catalog</h1>
+  {% if repeat %}
+  <section id="retake" class="empty" aria-labelledby="retake-heading">
+    <h2 id="retake-heading">Repeat {{ repeat.code }} · {{ repeat.name }}?</h2>
+    {% if repeat.completed_term %}
+    <p>You already passed this course in {{ repeat.completed_term }}.</p>
+    {% else %}
+    <p>You already passed this course. The completion term is unavailable.</p>
+    {% endif %}
+    <p>Do you want to register for Section {{ repeat.number }} and repeat the course?</p>
+    <form method="post" action="{{ url_for('register', section_id=repeat_id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="q" value="{{ query }}">
+      <button name="confirm_repeat" value="yes">Repeat course</button>
+      <a href="{{ url_for('catalog', q=query) }}">Cancel</a>
+    </form>
+  </section>
+  {% endif %}
   <form method="get" class="search">
     <label>Course name or code <input name="q" value="{{ query }}"></label>
     <button>Search</button>

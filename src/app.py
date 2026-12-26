@@ -159,12 +159,17 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
     @app.get("/catalog")
     def catalog():
         query = request.args.get("q", "").strip()
+        repeat_id = request.args.get("repeat", type=int)
+        repeat = None
         with store.connect(database) as connection:
             student = current_student(connection)
             if student is None:
                 return redirect(url_for("sign_in"))
             sections = store.search(connection, query)
-        return render_template("catalog.html", student=student, query=query, sections=sections)
+            if registration_open and repeat_id is not None and 0 < repeat_id <= SQLITE_MAX_ID:
+                repeat = store.prior_pass(connection, student, repeat_id)
+        return render_template("catalog.html", student=student, query=query,
+                               sections=sections, repeat=repeat, repeat_id=repeat_id)
 
     @app.get("/timetable")
     def timetable():
@@ -178,10 +183,15 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
 
     @app.post("/register/<int:section_id>")
     def register(section_id):
-        return change_enrollment(
-            section_id, enrollment.register, registration_open,
-            "Registration successful.", url_for("catalog", q=request.form.get("q", "")),
-        )
+        query = request.form.get("q", "")
+        try:
+            return change_enrollment(
+                section_id, enrollment.register, registration_open,
+                "Registration successful.", url_for("catalog", q=query),
+                confirm_repeat=request.form.get("confirm_repeat") == "yes",
+            )
+        except enrollment.RetakeConfirmationRequired:
+            return redirect(url_for("catalog", q=query, repeat=section_id, _anchor="retake"), code=303)
 
     @app.post("/drop/<int:section_id>")
     def drop(section_id):
@@ -190,7 +200,7 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
             "Section dropped successfully.", url_for("timetable"),
         )
 
-    def change_enrollment(section_id, operation, period_open, success_message, destination):
+    def change_enrollment(section_id, operation, period_open, success_message, destination, **options):
         if section_id > SQLITE_MAX_ID:
             abort(404)
         try:
@@ -198,7 +208,7 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
                 student = current_student(connection)
                 if student is None:
                     return redirect(url_for("sign_in"), code=303)
-                operation(connection, student, section_id, period_open)
+                operation(connection, student, section_id, period_open, **options)
         except enrollment.EnrollmentRejected as error:
             flash(str(error), "error")
         else:
