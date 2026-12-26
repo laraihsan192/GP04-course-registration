@@ -141,10 +141,10 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
                     session.clear()
                     session.permanent = True
                     session["login_token"] = token
-                    return redirect(url_for("catalog"))
+                    return redirect(url_for("timetable"))
                 error = "Incorrect username or password. Try again."
             elif current_student(connection):
-                return redirect(url_for("catalog"))
+                return redirect(url_for("timetable"))
         return render_template("sign_in.html", error=error)
 
     @app.post("/logout")
@@ -159,17 +159,20 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
     @app.get("/catalog")
     def catalog():
         query = request.args.get("q", "").strip()
-        repeat_id = request.args.get("repeat", type=int)
-        repeat = None
+        section_id = request.args.get("confirm", type=int)
+        confirmation = None
         with store.connect(database) as connection:
             student = current_student(connection)
             if student is None:
                 return redirect(url_for("sign_in"))
-            sections = store.search(connection, query)
-            if registration_open and repeat_id is not None and 0 < repeat_id <= SQLITE_MAX_ID:
-                repeat = store.prior_pass(connection, student, repeat_id)
+            sections = store.search(connection, query, student)
+            if registration_open and section_id is not None and 0 < section_id <= SQLITE_MAX_ID:
+                choice = store.registration_choice(connection, student, section_id)
+                if choice and (choice["current_id"] is None and choice["passed"]
+                               or drop_open and choice["current_id"] not in (None, section_id)):
+                    confirmation = choice
         return render_template("catalog.html", student=student, query=query,
-                               sections=sections, repeat=repeat, repeat_id=repeat_id)
+                               sections=sections, confirmation=confirmation, section_id=section_id)
 
     @app.get("/timetable")
     def timetable():
@@ -188,10 +191,11 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
             return change_enrollment(
                 section_id, enrollment.register, registration_open,
                 "Registration successful.", url_for("catalog", q=query),
+                drop_open=drop_open, switch_from=request.form.get("switch_from", type=int),
                 confirm_repeat=request.form.get("confirm_repeat") == "yes",
             )
-        except enrollment.RetakeConfirmationRequired:
-            return redirect(url_for("catalog", q=query, repeat=section_id, _anchor="retake"), code=303)
+        except enrollment.RegistrationConfirmationRequired:
+            return redirect(url_for("catalog", q=query, confirm=section_id, _anchor="confirmation"), code=303)
 
     @app.post("/drop/<int:section_id>")
     def drop(section_id):
@@ -208,11 +212,11 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
                 student = current_student(connection)
                 if student is None:
                     return redirect(url_for("sign_in"), code=303)
-                operation(connection, student, section_id, period_open, **options)
+                result = operation(connection, student, section_id, period_open, **options)
         except enrollment.EnrollmentRejected as error:
             flash(str(error), "error")
         else:
-            flash(success_message, "success")
+            flash(result or success_message, "success")
         return redirect(destination, code=303)
 
     return app

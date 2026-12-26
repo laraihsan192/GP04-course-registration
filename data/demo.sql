@@ -8,6 +8,8 @@ INSERT OR IGNORE INTO section VALUES
     (3, 'CS101', '01', 25, 15), (4, 'MATH101', '01', 25, 0),
     (5, 'STAT201', '01', 1, 0), (6, 'AI301', '01', 2, 0),
     (7, 'CS220', '01', 20, 0);
+INSERT OR IGNORE INTO section VALUES
+    (80, 'CS201', '03', 25, 10), (81, 'CS220', '02', 20, 4);
 INSERT OR IGNORE INTO meeting_time VALUES
     (1, 1, 'Sunday', '10:00', '11:15'),
     (2, 1, 'Tuesday', '10:00', '11:15'),
@@ -19,10 +21,13 @@ INSERT OR IGNORE INTO meeting_time VALUES
     (8, 6, 'Tuesday', '10:30', '11:45'),
     (9, 7, 'Sunday', '11:15', '12:30'),
     (10, 7, 'Tuesday', '11:15', '12:30');
+INSERT OR IGNORE INTO meeting_time
+SELECT 8001, 80, 'Sunday', '10:30', '11:45'
+WHERE EXISTS (SELECT 1 FROM section WHERE id = 80 AND code = 'CS201' AND number = '03');
+INSERT OR IGNORE INTO meeting_time
+SELECT 8101, 81, 'Wednesday', '13:00', '14:15'
+WHERE EXISTS (SELECT 1 FROM section WHERE id = 81 AND code = 'CS220' AND number = '02');
 INSERT OR IGNORE INTO prerequisite VALUES
     ('CS201', 'CS101'), ('AI301', 'CS201'), ('AI301', 'MATH101');
-INSERT OR IGNORE INTO passed_course (student, code, completed_term) VALUES
-    ('leen', 'CS101', 'First semester 2025–26'),
-    ('leen', 'CS201', 'Second semester 2025–26'),
-    ('leen', 'MATH101', 'First semester 2025–26'),
-    ('S1002', 'CS101', 'Second semester 2025–26');
+INSERT OR IGNORE INTO passed_course (student, code) VALUES
+    ('leen', 'CS101'), ('leen', 'CS201'), ('leen', 'MATH101'), ('S1002', 'CS101');

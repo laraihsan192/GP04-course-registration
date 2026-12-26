@@ -8,13 +8,15 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header>
-    <p class="brand">University Course Registration System</p>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('timetable' if student else 'sign_in') }}">
+      <span class="brand-mark" aria-hidden="true">▤</span> University Course Registration
+    </a>
     {% if student %}
     <nav aria-label="Student navigation">
-      <a href="{{ url_for('catalog') }}"{% if request.endpoint == 'catalog' %} aria-current="page"{% endif %}>Course catalog</a>
-      <a href="{{ url_for('timetable') }}"{% if request.endpoint == 'timetable' %} aria-current="page"{% endif %}>My timetable</a>
-      <span>Signed in as {{ student }}</span>
+      <a href="{{ url_for('timetable') }}"{% if request.endpoint == 'timetable' %} aria-current="page"{% endif %}><span aria-hidden="true">▦</span> My timetable</a>
+      <a href="{{ url_for('catalog') }}"{% if request.endpoint == 'catalog' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Catalog</a>
+      <span class="student-name">{{ student }}</span>
       <form action="{{ url_for('sign_out') }}" method="post">
         <input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <button>Sign out</button>
@@ -24,7 +26,7 @@
   </header>
   <main id="main">
     {% if student %}
-    <p class="periods">Registration {{ 'open' if registration_open else 'closed' }} · Drop {{ 'open' if drop_open else 'closed' }}</p>
+    <p class="periods"><span>Registration {{ 'open' if registration_open else 'closed' }}</span><span>Drop {{ 'open' if drop_open else 'closed' }}</span></p>
     {% endif %}
     {% for category, message in get_flashed_messages(with_categories=true) %}
     <p class="{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>

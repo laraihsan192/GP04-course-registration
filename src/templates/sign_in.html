@@ -2,8 +2,8 @@
 {% block title %}Sign in{% endblock %}
 {% block content %}
 <section class="panel sign-in">
+  <div class="sign-in-content">
   <h1>Demo student sign-in</h1>
-  <p>Use <code>leen</code> with <code>demo-student</code>, or <code>S1002</code> or <code>S1003</code> with <code>demo123</code>.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
@@ -11,5 +11,11 @@
     <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
     <button>Sign in</button>
   </form>
+  <details class="demo-accounts">
+    <summary>Demo accounts</summary>
+    <p>Use <code>leen</code> with <code>demo-student</code>, or <code>S1002</code> or <code>S1003</code> with <code>demo123</code>.</p>
+  </details>
+  </div>
+  <div class="campus-illustration" aria-hidden="true"></div>
 </section>
 {% endblock %}
