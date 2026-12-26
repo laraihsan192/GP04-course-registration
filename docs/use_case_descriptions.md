@@ -50,7 +50,10 @@ query matches the entire catalog. 3a. Zero matches shows an empty-result message
 3. The system includes UC4 Verify Prerequisites.
 4. The system includes UC5 Check Seat Availability.
 5. The system includes UC6 Check Timetable Conflicts.
-6. The system inserts the enrollment, commits, and redirects to the catalog
+6. If the student already passed the course, the system shows the recorded term
+   when available and asks whether to repeat it. There is no enrollment or seat
+   change until the student confirms. Confirmation reruns steps 1–5.
+7. The system inserts the enrollment, commits, and redirects to the catalog
    with a confirmation and the current seat count.
 
 **Alternatives.** 1a. An invalid form is rejected. 2a. An inactive session opens

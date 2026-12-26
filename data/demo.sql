@@ -21,5 +21,8 @@ INSERT OR IGNORE INTO meeting_time VALUES
     (10, 7, 'Tuesday', '11:15', '12:30');
 INSERT OR IGNORE INTO prerequisite VALUES
     ('CS201', 'CS101'), ('AI301', 'CS201'), ('AI301', 'MATH101');
-INSERT OR IGNORE INTO passed_course VALUES
-    ('leen', 'CS101'), ('leen', 'CS201'), ('leen', 'MATH101'), ('S1002', 'CS101');
+INSERT OR IGNORE INTO passed_course (student, code, completed_term) VALUES
+    ('leen', 'CS101', 'First semester 2025–26'),
+    ('leen', 'CS201', 'Second semester 2025–26'),
+    ('leen', 'MATH101', 'First semester 2025–26'),
+    ('S1002', 'CS101', 'Second semester 2025–26');

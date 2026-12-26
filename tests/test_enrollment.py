@@ -55,12 +55,52 @@ class EnrollmentTests(unittest.TestCase):
             return [job.result(timeout=15) for job in jobs]
 
     def test_register_updates_seat_count(self):
-        client = self.student()
+        client = self.student("S1002")
         response = self.action(client, "/register/1")
         self.assertIn(b"Registration successful.", response.data)
         self.assertIn(b"Data Structures", response.data)
         self.assertEqual(self.seats(1), 7)
+        self.assertEqual(self.records(), [("S1002", 1)])
+
+    def test_repeat_shows_prior_term_and_waits_for_confirmation(self):
+        client = self.student()
+        prompt = self.action(client, "/register/1", q="cs201")
+        self.assertIn("Second semester 2025–26", prompt.get_data(as_text=True))
+        self.assertIn(b"Repeat course", prompt.data)
+        self.assertIn(b'href="/catalog?q=cs201">Cancel</a>', prompt.data)
+        self.assertEqual((self.records(), self.seats(1)), ([], 8))
+        self.assertNotIn(b"Repeat course", client.get("/catalog?q=cs201").data)
+        self.assertNotIn(b"Repeat course", self.student("S1002").get("/catalog?repeat=1").data)
+
+        confirmed = self.action(client, "/register/1", q="cs201", confirm_repeat="yes")
+        self.assertIn(b"Registration successful.", confirmed.data)
+        self.assertEqual(self.seats(1), 7)
         self.assertEqual(self.records(), [("leen", 1)])
+
+    def test_repeat_confirmation_rechecks_available_seats(self):
+        client = self.student()
+        self.assertIn(b"Repeat course", self.action(client, "/register/1").data)
+        with store.connect(self.database) as connection:
+            connection.execute("UPDATE section SET sample_enrolled = capacity WHERE id = 1")
+        response = self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"Section is full.", response.data)
+        self.assertEqual((self.records(), self.seats(1)), ([], 0))
+
+    def test_legacy_completion_keeps_unknown_term(self):
+        legacy_database = self.database.with_name("legacy_completion.sqlite3")
+        with sqlite3.connect(legacy_database) as connection:
+            connection.execute("""CREATE TABLE passed_course (
+                student TEXT NOT NULL REFERENCES student(username),
+                code TEXT NOT NULL REFERENCES course(code),
+                PRIMARY KEY (student, code)
+            )""")
+            connection.execute("INSERT INTO passed_course VALUES ('leen', 'CS201')")
+        client = create_app(legacy_database).test_client()
+        sign_in(client)
+        page = self.action(client, "/register/1")
+        self.assertIn(b"The completion term is unavailable.", page.data)
+        confirmed = self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"Registration successful.", confirmed.data)
 
     def test_missing_prerequisite_changes_no_records(self):
         client = self.student("S1003")
@@ -76,7 +116,7 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_same_day_overlap_and_back_to_back_classes(self):
         client = self.student()
-        self.action(client, "/register/1")
+        self.action(client, "/register/1", confirm_repeat="yes")
         self.assertIn(b"Timetable conflict with CS201 Data Structures.", self.action(client, "/register/6").data)
         self.assertIn(b"Registration successful.", self.action(client, "/register/7").data)
         self.assertEqual(self.records(), [("leen", 1), ("leen", 7)])
@@ -96,7 +136,7 @@ class EnrollmentTests(unittest.TestCase):
             connection.execute("INSERT INTO meeting_time VALUES (81, 8, 'Wednesday', '9:30', '9:45')")
         client = app.test_client()
         sign_in(client)
-        self.assertIn(b"Registration successful.", self.action(client, "/register/3").data)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/3", confirm_repeat="yes").data)
         self.assertIn(b"Timetable conflict with CS101", self.action(client, "/register/8").data)
         create_app(legacy_database)
         with store.connect(legacy_database) as connection:
@@ -137,7 +177,7 @@ class EnrollmentTests(unittest.TestCase):
             connection.execute("INSERT INTO section VALUES (8, 'LAB210', '01', 10, 0)")
         client = self.student()
         for section in (8, 7, 1):
-            response = self.action(client, f"/register/{section}")
+            response = self.action(client, f"/register/{section}", confirm_repeat="yes")
             self.assertIn(b"Registration successful.", response.data)
         page = client.get("/timetable").get_data(as_text=True)
         meetings = re.findall(r"<td>(Sunday|Tuesday)</td>\s*<td>([^<]+)</td>", page)
@@ -151,7 +191,7 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_drop_clears_the_timetable_and_releases_one_seat(self):
         client = self.student()
-        self.action(client, "/register/1")
+        self.action(client, "/register/1", confirm_repeat="yes")
         self.assertIn(b"Data Structures", client.get("/timetable").data)
         dropped = self.action(client, "/drop/1", form_page="/timetable").data
         self.assertIn(b"Section dropped successfully.", dropped)
@@ -166,7 +206,7 @@ class EnrollmentTests(unittest.TestCase):
         drop_closed = create_app(self.database, registration_open=True, drop_open=False)
         client = drop_closed.test_client()
         sign_in(client)
-        self.assertIn(b"Registration successful.", self.action(client, "/register/1").data)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/1", confirm_repeat="yes").data)
         denied = self.action(client, "/drop/1", form_page="/timetable").data
         self.assertIn(b"Drop period is closed.", denied)
         self.assertEqual((self.records(), self.seats(1)), ([("leen", 1)], 7))
@@ -181,8 +221,8 @@ class EnrollmentTests(unittest.TestCase):
     def test_timetable_and_drop_are_scoped_to_the_signed_in_student(self):
         first = self.student()
         second = self.student("S1002")
-        self.action(first, "/register/1")
-        self.action(second, "/register/3")
+        self.action(first, "/register/1", confirm_repeat="yes")
+        self.action(second, "/register/3", confirm_repeat="yes")
         own = second.get("/timetable?student=leen").data
         self.assertIn(b"Programming I", own)
         self.assertNotIn(b"Data Structures", own)
@@ -201,7 +241,7 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_duplicate_section_and_second_section_of_same_course(self):
         client = self.student()
-        self.action(client, "/register/1")
+        self.action(client, "/register/1", confirm_repeat="yes")
         for path in ("/register/1", "/register/2"):
             with self.subTest(path=path):
                 self.assertIn(b"already enrolled in this course", self.action(client, path).data)
@@ -214,7 +254,7 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(self.records(), [])
 
     def test_closed_registration_preserves_existing_enrollment(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         closed = create_app(self.database, registration_open=False)
         client = closed.test_client()
         sign_in(client)
@@ -230,7 +270,7 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual((len(self.records()), self.seats(5)), (1, 0))
 
     def test_signed_in_student_cannot_register_for_another_student(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         other = self.student("S1002")
         self.assertIn(b"Registration successful.", self.action(other, "/register/5", student="leen").data)
         self.assertEqual(self.records(), [("S1002", 5), ("leen", 1)])
@@ -265,17 +305,17 @@ class EnrollmentTests(unittest.TestCase):
         client = self.student()
         original = enrollment.register
 
-        def register_then_fail(*args):
-            original(*args)
+        def register_then_fail(*args, **kwargs):
+            original(*args, **kwargs)
             raise RuntimeError("simulated failure")
 
         with patch("src.enrollment.register", side_effect=register_then_fail):
             with self.assertRaisesRegex(RuntimeError, "simulated failure"):
-                self.action(client, "/register/1")
+                self.action(client, "/register/1", confirm_repeat="yes")
         self.assertEqual((self.records(), self.seats(1)), ([], 8))
 
     def test_reopening_database_preserves_catalog_and_enrollment(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         with sqlite3.connect(self.database) as connection:
             connection.execute("UPDATE course SET name = ? WHERE code = ?", ("Updated title", "CS201"))
         create_app(self.database)

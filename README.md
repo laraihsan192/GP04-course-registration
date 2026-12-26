@@ -39,7 +39,9 @@ environment with `.venv\Scripts\Activate.ps1`.
 | `S1003` | `demo123` | Missing the CS201 prerequisite |
 
 Search for CS201 by code or “Data Structures” by title. Section 01 has
-available seats and Section 02 is full. After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
+available seats and Section 02 is full. The `leen` demo student already passed
+CS201. To take it again, review the recorded term and choose **Repeat course**.
+After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
 and CS220 Section 01 is accepted because it starts exactly when CS201 ends.
 Open **My timetable** to see the enrolled meetings. Dropping a section there
 removes its meetings and frees a seat in the catalog. Wide screens show a weekly grid above the list of sections.
