@@ -43,6 +43,16 @@ class SignInAndCatalogTests(unittest.TestCase):
                          b"<td>8</td>", b"<td>0</td>"):
             self.assertIn(expected, response.data)
 
+    def test_empty_query_shows_all_courses(self):
+        self.sign_in()
+        for query in ({}, {"q": ""}, {"q": "  "}):
+            with self.subTest(query=query):
+                response = self.client.get("/catalog", query_string=query)
+                self.assertEqual(response.status_code, 200)
+                for code in (b"AI301", b"CS101", b"CS201", b"CS220", b"MATH101", b"STAT201"):
+                    self.assertIn(b"<td>" + code + b"</td>", response.data)
+                self.assertNotIn(b"No matching courses", response.data)
+
     def test_no_results(self):
         self.sign_in()
         response = self.client.get("/catalog", query_string={"q": "xyz"})
