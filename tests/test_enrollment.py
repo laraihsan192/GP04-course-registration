@@ -254,7 +254,21 @@ class EnrollmentTests(unittest.TestCase):
         self.assertIn(b"Switch sections", self.action(client, "/register/80").data)
         self.action(client, "/register/7")
         self.assertIn(b"Timetable conflict with CS220", self.action(client, "/register/80", switch_from="1").data)
-        self.assertEqual((self.records(), self.seats(80)), ([("leen", 1), ("leen", 7)], 15))
+        self.assertEqual(self.records(), [("leen", 1), ("leen", 7)])
+        self.assertEqual((self.seats(1), self.seats(80)), (7, 15))
+
+    def test_cancelling_switch_keeps_current_enrollment_and_seats(self):
+        client = self.student()
+        self.action(client, "/register/7")
+        search = "/catalog?q=CS220"
+        prompt = self.action(client, "/register/81", q="CS220")
+        self.assertIn(b'href="/catalog?q=CS220">Cancel</a>', prompt.data)
+
+        cancelled = client.get(search)
+        self.assertIn(b'value="CS220"', cancelled.data)
+        self.assertNotIn(b"Switching to Section 02 will drop", cancelled.data)
+        self.assertEqual(self.records(), [("leen", 7)])
+        self.assertEqual((self.seats(7), self.seats(81)), (19, 16))
 
     def test_catalog_offers_section_switch_only_to_enrolled_student(self):
         client = self.student()
@@ -274,6 +288,11 @@ class EnrollmentTests(unittest.TestCase):
         confirmed = self.action(client, "/register/81", q="CS220", switch_from="7")
         self.assertIn(b"Section switched successfully.", confirmed.data)
         self.assertEqual((self.records(), self.seats(7), self.seats(81)), ([("leen", 81)], 20, 15))
+        timetable = client.get("/timetable").get_data(as_text=True)
+        self.assertIn('aria-label="Drop CS220 section 02"', timetable)
+        self.assertIn("13:00–14:15", timetable)
+        self.assertNotIn('aria-label="Drop CS220 section 01"', timetable)
+        self.assertNotIn("11:15–12:30", timetable)
 
     def test_closed_drop_period_prevents_replacing_a_section(self):
         app = create_app(self.database, drop_open=False)
