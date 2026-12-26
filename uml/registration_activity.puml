@@ -8,15 +8,20 @@ start
 if (Valid form token?) then ([yes])
   :Begin immediate write transaction;
   if (Active session?) then ([yes])
-    if (Registration open, section exists,\nand course not already enrolled?) then ([yes])
+    if (Period and selected section valid?) then ([yes])
       :UC4 · Verify prerequisites;
       if (Prerequisites satisfied?) then ([yes])
         :UC5 · Check seat availability;
         if (Seat available?) then ([yes])
           :UC6 · Check timetable conflicts;
           if (No overlap?) then ([yes])
-            :Insert enrollment and commit;
-            :Redirect to catalog with confirmation;
+            if (Retake or switch confirmation still needed?) then ([yes])
+              :End transaction without changing enrollment;
+              :Show Repeat or Switch and Cancel;
+            else ([no])
+              :Insert enrollment or replace its section;
+              :Commit and redirect with success message;
+            endif
           else ([no])
             :Roll back and explain overlap;
           endif

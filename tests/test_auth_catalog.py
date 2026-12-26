@@ -16,8 +16,10 @@ class SignInAndCatalogTests(unittest.TestCase):
     def sign_in(self):
         return sign_in(self.client)
 
-    def test_valid_sign_in(self):
-        self.assertEqual(self.sign_in().location, "/catalog")
+    def test_valid_sign_in_opens_timetable(self):
+        self.assertEqual(self.sign_in().location, "/timetable")
+        self.assertIn(b"My weekly timetable", self.client.get("/timetable").data)
+        self.assertEqual(self.client.get("/").location, "/timetable")
 
     def test_invalid_sign_in(self):
         response = sign_in(self.client, password="wrong")

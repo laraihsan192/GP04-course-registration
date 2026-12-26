@@ -38,11 +38,15 @@ environment with `.venv\Scripts\Activate.ps1`.
 | `S1002` | `demo123` | Eligible for CS201 and the last seat in STAT201 |
 | `S1003` | `demo123` | Missing the CS201 prerequisite |
 
-Search for CS201 by code or “Data Structures” by title. Section 01 has
+After sign-in, your timetable opens first. Choose **Find a course** or **Catalog**
+to search for CS201 by code or “Data Structures” by title. Section 01 has
 available seats and Section 02 is full. The `leen` demo student already passed
-CS201. To take it again, review the recorded term and choose **Repeat course**.
+CS201 and can choose **Repeat course**. While enrolled in Section 01, select
+Section 03 and choose **Switch sections** to replace Section 01.
 After enrolling in CS201 Section 01, AI301 Section 01 is rejected for overlap
 and CS220 Section 01 is accepted because it starts exactly when CS201 ends.
+To try a switch without a retake, register for CS220 Section 01 first. The
+catalog labels it **Enrolled** and offers **Switch section** for Section 02.
 Open **My timetable** to see the enrolled meetings. Dropping a section there
 removes its meetings and frees a seat in the catalog. Wide screens show a weekly grid above the list of sections.
 
@@ -53,13 +57,18 @@ default to open. The sample accounts use local demo authentication.
 
 ## Testing and evaluation
 
-The testing and evaluation agent runs the automated suite and summarizes the
-results. The team reviews the results and walks through the main flows in a
-browser before merging.
+Direct a coding agent to review the feature branch against its PR base, run the
+full test suite, and report which requirements the tests cover. Ask it to identify
+failures and missing coverage by file and test name. Use a disposable database
+for any browser checks.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+A teammate verifies the report against the requirements and traceability matrix,
+then checks the main flows in Safari before merging. Record the tested commit,
+results, and any unverified checks in [the testing record](docs/testing.md).
 
 ## Architecture and diagrams
 

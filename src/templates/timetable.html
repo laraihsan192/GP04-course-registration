@@ -2,7 +2,13 @@
 {% block title %}My timetable{% endblock %}
 {% block content %}
 <section>
-  <h1>My weekly timetable</h1>
+  <div class="timetable-hero">
+    <div class="timetable-heading">
+      <h1>My weekly timetable</h1>
+      {% if meetings %}<a href="{{ url_for('catalog') }}"><span aria-hidden="true">▤</span> Browse courses</a>{% endif %}
+    </div>
+    <div class="campus-illustration" aria-hidden="true"></div>
+  </div>
   {% if meetings %}
   {% if week %}
   <div class="week" style="--days: {{ week.days|length }}" aria-hidden="true">
@@ -22,7 +28,7 @@
   </div>
   {% endif %}
   <h2>Enrolled sections</h2>
-  <div>
+  <div class="table-surface">
     <table class="list" aria-label="Weekly meetings">
       <thead><tr>
         <th scope="col">Day</th><th scope="col">Time</th><th scope="col">Course</th>

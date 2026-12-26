@@ -21,8 +21,8 @@ else Valid form token
   else Active session
     routes -> rules : register(connection, student, section_id, registration_open)
     activate rules
-    rules -> rules : Check period, section and duplicate course
-    opt Period, section, and duplicate checks passed
+    rules -> rules : Check period, section and current enrollment
+    opt Initial checks passed
       rules -> rules : verify_prerequisites() · UC4
     end
     opt All earlier checks passed
@@ -35,8 +35,15 @@ else Valid form token
       rules --> routes : EnrollmentRejected(reason)
       store -> db : ROLLBACK
       routes --> browser : 303 Catalog with reason
+    else Retake or switch awaits confirmation
+      rules --> routes : RegistrationConfirmationRequired
+      store -> db : ROLLBACK without changes
+      routes --> browser : 303 Catalog with Repeat or Switch action
+      note over browser, routes
+        Confirming submits a new request and reruns validation.
+      end note
     else Accepted
-      rules -> db : INSERT enrollment
+      rules -> db : INSERT enrollment or UPDATE current section
       rules --> routes : Return
       store -> db : COMMIT
       routes --> browser : 303 Catalog with confirmation

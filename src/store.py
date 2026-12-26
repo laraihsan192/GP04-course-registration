@@ -31,7 +31,6 @@ SCHEMA = (
     """CREATE TABLE IF NOT EXISTS passed_course (
         student TEXT NOT NULL REFERENCES student(username),
         code TEXT NOT NULL REFERENCES course(code),
-        completed_term TEXT,
         PRIMARY KEY (student, code)
     )""",
     """CREATE TABLE IF NOT EXISTS enrollment (
@@ -53,14 +52,19 @@ DAY_ORDER = """CASE m.day WHEN 'Sunday' THEN 0 WHEN 'Monday' THEN 1
 REMAINING = """s.capacity - s.sample_enrolled -
     (SELECT COUNT(*) FROM enrollment e WHERE e.section_id = s.id)"""
 
+CURRENT_SECTION = """LEFT JOIN section AS current ON current.code = s.code AND current.id IN (
+    SELECT section_id FROM enrollment WHERE student = ?
+)"""
+
 SEARCH = f"""
-SELECT c.code, c.name, s.id, s.number, {REMAINING} AS seats,
+SELECT c.code, c.name, s.id, s.number, {REMAINING} AS seats, current.id AS current_id,
        (SELECT GROUP_CONCAT(label, ', ') FROM (
            SELECT m.day || ' ' || m.start_time || '-' || m.end_time AS label
            FROM meeting_time AS m WHERE m.section_id = s.id
            ORDER BY {DAY_ORDER}, m.start_time, m.id
        )) AS meetings
 FROM course AS c JOIN section AS s ON s.code = c.code
+{CURRENT_SECTION}
 WHERE INSTR(casefold_text(c.name), casefold_text(?)) > 0
    OR INSTR(casefold_text(c.code), casefold_text(?)) > 0
 ORDER BY c.code, s.number, s.id
@@ -101,9 +105,6 @@ def initialize(database):
     with connect(database) as connection, write(connection):
         for statement in SCHEMA:
             connection.execute(statement)
-        columns = connection.execute("PRAGMA table_info(passed_course)")
-        if not any(column["name"] == "completed_term" for column in columns):
-            connection.execute("ALTER TABLE passed_course ADD COLUMN completed_term TEXT")
         for username, password in (
             ("leen", "demo-student"), ("S1002", "demo123"), ("S1003", "demo123"),
         ):
@@ -145,17 +146,19 @@ def normalize_meetings(connection):
             )
 
 
-def search(connection, query):
-    return connection.execute(SEARCH, (query, query)).fetchall()
+def search(connection, query, student=None):
+    return connection.execute(SEARCH, (student, query, query)).fetchall()
 
 
-def prior_pass(connection, student, section_id):
+def registration_choice(connection, student, section_id):
     return connection.execute(
-        """SELECT c.code, c.name, s.number, p.completed_term
+        f"""SELECT c.code, c.name, s.number, p.code IS NOT NULL AS passed,
+                  current.id AS current_id, current.number AS current_number
            FROM section AS s JOIN course AS c ON c.code = s.code
-           JOIN passed_course AS p ON p.code = s.code AND p.student = ?
+           LEFT JOIN passed_course AS p ON p.code = s.code AND p.student = ?
+           {CURRENT_SECTION}
            WHERE s.id = ?""",
-        (student, section_id),
+        (student, student, section_id),
     ).fetchone()
 
 
