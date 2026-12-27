@@ -16,8 +16,10 @@ class SignInAndCatalogTests(unittest.TestCase):
     def sign_in(self):
         return sign_in(self.client)
 
-    def test_valid_sign_in(self):
-        self.assertEqual(self.sign_in().location, "/catalog")
+    def test_valid_sign_in_opens_timetable(self):
+        self.assertEqual(self.sign_in().location, "/timetable")
+        self.assertIn(b"My weekly timetable", self.client.get("/timetable").data)
+        self.assertEqual(self.client.get("/").location, "/timetable")
 
     def test_invalid_sign_in(self):
         response = sign_in(self.client, password="wrong")
@@ -40,6 +42,16 @@ class SignInAndCatalogTests(unittest.TestCase):
                          b"Sunday 10:00-11:15", b"Tuesday 10:00-11:15",
                          b"<td>8</td>", b"<td>0</td>"):
             self.assertIn(expected, response.data)
+
+    def test_empty_query_shows_all_courses(self):
+        self.sign_in()
+        for query in ({}, {"q": ""}, {"q": "  "}):
+            with self.subTest(query=query):
+                response = self.client.get("/catalog", query_string=query)
+                self.assertEqual(response.status_code, 200)
+                for code in (b"AI301", b"CS101", b"CS201", b"CS220", b"MATH101", b"STAT201"):
+                    self.assertIn(b"<td>" + code + b"</td>", response.data)
+                self.assertNotIn(b"No matching courses", response.data)
 
     def test_no_results(self):
         self.sign_in()

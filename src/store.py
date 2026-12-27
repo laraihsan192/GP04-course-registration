@@ -52,14 +52,19 @@ DAY_ORDER = """CASE m.day WHEN 'Sunday' THEN 0 WHEN 'Monday' THEN 1
 REMAINING = """s.capacity - s.sample_enrolled -
     (SELECT COUNT(*) FROM enrollment e WHERE e.section_id = s.id)"""
 
+CURRENT_SECTION = """LEFT JOIN section AS current ON current.code = s.code AND current.id IN (
+    SELECT section_id FROM enrollment WHERE student = ?
+)"""
+
 SEARCH = f"""
-SELECT c.code, c.name, s.id, s.number, {REMAINING} AS seats,
+SELECT c.code, c.name, s.id, s.number, {REMAINING} AS seats, current.id AS current_id,
        (SELECT GROUP_CONCAT(label, ', ') FROM (
            SELECT m.day || ' ' || m.start_time || '-' || m.end_time AS label
            FROM meeting_time AS m WHERE m.section_id = s.id
            ORDER BY {DAY_ORDER}, m.start_time, m.id
        )) AS meetings
 FROM course AS c JOIN section AS s ON s.code = c.code
+{CURRENT_SECTION}
 WHERE INSTR(casefold_text(c.name), casefold_text(?)) > 0
    OR INSTR(casefold_text(c.code), casefold_text(?)) > 0
 ORDER BY c.code, s.number, s.id
@@ -141,8 +146,20 @@ def normalize_meetings(connection):
             )
 
 
-def search(connection, query):
-    return connection.execute(SEARCH, (query, query)).fetchall()
+def search(connection, query, student=None):
+    return connection.execute(SEARCH, (student, query, query)).fetchall()
+
+
+def registration_choice(connection, student, section_id):
+    return connection.execute(
+        f"""SELECT c.code, c.name, s.number, p.code IS NOT NULL AS passed,
+                  current.id AS current_id, current.number AS current_number
+           FROM section AS s JOIN course AS c ON c.code = s.code
+           LEFT JOIN passed_course AS p ON p.code = s.code AND p.student = ?
+           {CURRENT_SECTION}
+           WHERE s.id = ?""",
+        (student, student, section_id),
+    ).fetchone()
 
 
 def timetable(connection, student):

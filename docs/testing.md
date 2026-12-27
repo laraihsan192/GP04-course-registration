@@ -78,3 +78,16 @@ used a fresh demo database.
 
 Safari page zoom also showed the compact timetable layout. A physical phone and
 a screen reader remain unchecked.
+
+### Timetable landing and section switching
+
+The full suite passed all 37 tests on the retake and section-switch update.
+Desktop Safari used a fresh demo database.
+
+| Step | Observed result |
+| --- | --- |
+| Sign in as the demo student | **My weekly timetable** opens first and shows an empty schedule with a link to the catalog. |
+| Register for CS220 Section 01 and select **Switch section** for Section 02 | Section 01 shows **Enrolled**. The prompt identifies Section 01 as the section that would be dropped. |
+| Cancel the switch | Section 01 stays enrolled. Sections 01 and 02 still show 19 and 16 available seats, respectively. |
+| Reopen and confirm the switch | The app confirms the switch. Section 01 returns to 20 available seats, and Section 02 drops to 15. |
+| Open **My timetable** | Only CS220 Section 02 remains, on Wednesday from 13:00 to 14:15. |

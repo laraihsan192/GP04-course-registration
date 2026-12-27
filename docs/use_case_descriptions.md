@@ -2,7 +2,7 @@
 
 The [use case diagram](../uml/rendered/use_cases.svg) shows five student goals
 and three checks included by registration. The checks run in order after the
-session, period, section, and duplicate-course checks. A rejection ends the
+session, period, section, and current enrollment checks. A rejection ends the
 request at the first failed check. The Student is the only direct actor.
 
 ## UC1 Sign In
@@ -11,11 +11,11 @@ request at the first failed check. The Student is the only direct actor.
 - **Precondition** — A demo account exists.
 - **Trigger** — The student submits the sign-in form.
 - **Success postcondition** — A one-hour server-side session is created and the
-  student reaches the catalog.
+  student reaches their weekly timetable.
 
 1. The student enters a username and password.
 2. The system verifies the form token and credentials.
-3. The system replaces any session associated with that browser and opens the catalog.
+3. The system replaces any session associated with that browser and opens the student's weekly timetable.
 
 **Alternatives.** 2a. Invalid credentials show a generic error and allow a
 retry. 2b. An invalid form asks the student to reload. 3a. When the student
@@ -46,15 +46,20 @@ query matches the entire catalog. 3a. Zero matches shows an empty-result message
 
 1. The system verifies the form token and starts a SQLite write transaction.
 2. The system resolves the student from the active session and checks the
-   registration period, section existence, and duplicate course enrollment.
+   registration period, section existence, and current enrollment.
 3. The system includes UC4 Verify Prerequisites.
 4. The system includes UC5 Check Seat Availability.
 5. The system includes UC6 Check Timetable Conflicts.
-6. The system inserts the enrollment, commits, and redirects to the catalog
+6. If the student already passed the course, the system asks whether to repeat
+   it. If the student is taking a different section now, the system asks whether
+   to switch and identifies the section that would be dropped. A switch requires
+   both periods to be open and keeps the original seat until the new section
+   passes validation. Confirmation reruns steps 1–5.
+7. The system inserts the enrollment, commits, and redirects to the catalog
    with a confirmation and the current seat count.
 
 **Alternatives.** 1a. An invalid form is rejected. 2a. An inactive session opens
-sign-in. 2b. A closed period, missing section, or duplicate enrollment produces
+sign-in. 2b. A closed period, missing section, or selection of the current section produces
 a reason. 3a–5a. The first failed included check produces its specific
 rejection. Rejections leave seat counts and enrollments unchanged.
 

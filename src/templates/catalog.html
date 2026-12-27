@@ -2,13 +2,39 @@
 {% block title %}Course catalog{% endblock %}
 {% block content %}
 <section>
-  <h1>Course catalog</h1>
+  <div class="catalog-hero">
+    <h1>Course catalog</h1>
+    <a href="{{ url_for('timetable') }}"><span aria-hidden="true">▦</span> View my timetable</a>
+  </div>
+  {% if confirmation %}
+  <section id="confirmation" class="confirmation" aria-labelledby="confirmation-heading" tabindex="-1">
+    {% if confirmation.current_id is not none %}
+    <h2 id="confirmation-heading">Switch sections for {{ confirmation.code }}?</h2>
+    <p>You’re already taking this course in Section {{ confirmation.current_number }}.
+      Switching to Section {{ confirmation.number }} will drop your current section.</p>
+    {% else %}
+    <h2 id="confirmation-heading">Repeat {{ confirmation.code }} · {{ confirmation.name }}?</h2>
+    <p>You’ve taken this course before. Would you like to repeat it?</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('register', section_id=section_id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="q" value="{{ query }}">
+      {% if confirmation.current_id is not none %}
+      <input type="hidden" name="switch_from" value="{{ confirmation.current_id }}">
+      <button>Switch sections</button>
+      {% else %}
+      <button name="confirm_repeat" value="yes">Repeat course</button>
+      {% endif %}
+      <a href="{{ url_for('catalog', q=query) }}">Cancel</a>
+    </form>
+  </section>
+  {% endif %}
   <form method="get" class="search">
     <label>Course name or code <input name="q" value="{{ query }}"></label>
     <button>Search</button>
   </form>
   {% if sections %}
-  <div>
+  <div class="table-surface">
     <table class="catalog" aria-label="Course sections">
       <thead><tr>
         <th scope="col">Code</th><th scope="col">Course</th><th scope="col">Section</th>
@@ -20,12 +46,20 @@
           <td>{{ section.code }}</td><td>{{ section.name }}</td><td>{{ section.number }}</td>
           <td>{{ section.meetings or 'To be announced' }}</td><td>{{ section.seats }}</td>
           <td>
+            {% if section.current_id == section.id %}
+            <span class="enrolled-tag">Enrolled</span>
+            {% else %}
             {% if section.seats <= 0 %}<span class="tag">Full</span>{% endif %}
             <form method="post" action="{{ url_for('register', section_id=section.id) }}">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <input type="hidden" name="q" value="{{ query }}">
+              {% if section.current_id is not none %}
+              <button aria-label="Switch to {{ section.code }} section {{ section.number }}">Switch section</button>
+              {% else %}
               <button aria-label="Register for {{ section.code }} section {{ section.number }}">Register</button>
+              {% endif %}
             </form>
+            {% endif %}
           </td>
         </tr>
       {% endfor %}

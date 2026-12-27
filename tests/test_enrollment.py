@@ -55,12 +55,48 @@ class EnrollmentTests(unittest.TestCase):
             return [job.result(timeout=15) for job in jobs]
 
     def test_register_updates_seat_count(self):
-        client = self.student()
+        client = self.student("S1002")
         response = self.action(client, "/register/1")
         self.assertIn(b"Registration successful.", response.data)
         self.assertIn(b"Data Structures", response.data)
         self.assertEqual(self.seats(1), 7)
+        self.assertEqual(self.records(), [("S1002", 1)])
+
+    def test_repeat_shows_prior_pass_and_waits_for_confirmation(self):
+        client = self.student()
+        prompt = self.action(client, "/register/1", q="cs201")
+        self.assertIn("You’ve taken this course before.", prompt.get_data(as_text=True))
+        self.assertIn(b"Repeat course", prompt.data)
+        self.assertIn(b'href="/catalog?q=cs201">Cancel</a>', prompt.data)
+        self.assertEqual((self.records(), self.seats(1)), ([], 8))
+        self.assertNotIn(b"Repeat course", client.get("/catalog?q=cs201").data)
+        self.assertNotIn(b"Repeat course", self.student("S1002").get("/catalog?confirm=1").data)
+
+        confirmed = self.action(client, "/register/1", q="cs201", confirm_repeat="yes")
+        self.assertIn(b"Registration successful.", confirmed.data)
+        self.assertEqual(self.seats(1), 7)
         self.assertEqual(self.records(), [("leen", 1)])
+
+    def test_repeat_confirmation_rechecks_available_seats(self):
+        client = self.student()
+        self.assertIn(b"Repeat course", self.action(client, "/register/1").data)
+        with store.connect(self.database) as connection:
+            connection.execute("UPDATE section SET sample_enrolled = capacity WHERE id = 1")
+        response = self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"Section is full.", response.data)
+        self.assertEqual((self.records(), self.seats(1)), ([], 0))
+
+    def test_existing_database_with_completion_term_does_not_display_it(self):
+        with store.connect(self.database) as connection:
+            connection.execute("ALTER TABLE passed_course ADD COLUMN completed_term TEXT")
+            connection.execute("UPDATE passed_course SET completed_term = 'Private demo term'")
+        client = create_app(self.database).test_client()
+        sign_in(client)
+        page = self.action(client, "/register/1")
+        self.assertIn("You’ve taken this course before.", page.get_data(as_text=True))
+        self.assertNotIn(b"Private demo term", page.data)
+        confirmed = self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"Registration successful.", confirmed.data)
 
     def test_missing_prerequisite_changes_no_records(self):
         client = self.student("S1003")
@@ -76,7 +112,7 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_same_day_overlap_and_back_to_back_classes(self):
         client = self.student()
-        self.action(client, "/register/1")
+        self.action(client, "/register/1", confirm_repeat="yes")
         self.assertIn(b"Timetable conflict with CS201 Data Structures.", self.action(client, "/register/6").data)
         self.assertIn(b"Registration successful.", self.action(client, "/register/7").data)
         self.assertEqual(self.records(), [("leen", 1), ("leen", 7)])
@@ -96,7 +132,7 @@ class EnrollmentTests(unittest.TestCase):
             connection.execute("INSERT INTO meeting_time VALUES (81, 8, 'Wednesday', '9:30', '9:45')")
         client = app.test_client()
         sign_in(client)
-        self.assertIn(b"Registration successful.", self.action(client, "/register/3").data)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/3", confirm_repeat="yes").data)
         self.assertIn(b"Timetable conflict with CS101", self.action(client, "/register/8").data)
         create_app(legacy_database)
         with store.connect(legacy_database) as connection:
@@ -137,7 +173,7 @@ class EnrollmentTests(unittest.TestCase):
             connection.execute("INSERT INTO section VALUES (8, 'LAB210', '01', 10, 0)")
         client = self.student()
         for section in (8, 7, 1):
-            response = self.action(client, f"/register/{section}")
+            response = self.action(client, f"/register/{section}", confirm_repeat="yes")
             self.assertIn(b"Registration successful.", response.data)
         page = client.get("/timetable").get_data(as_text=True)
         meetings = re.findall(r"<td>(Sunday|Tuesday)</td>\s*<td>([^<]+)</td>", page)
@@ -151,7 +187,7 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_drop_clears_the_timetable_and_releases_one_seat(self):
         client = self.student()
-        self.action(client, "/register/1")
+        self.action(client, "/register/1", confirm_repeat="yes")
         self.assertIn(b"Data Structures", client.get("/timetable").data)
         dropped = self.action(client, "/drop/1", form_page="/timetable").data
         self.assertIn(b"Section dropped successfully.", dropped)
@@ -166,7 +202,7 @@ class EnrollmentTests(unittest.TestCase):
         drop_closed = create_app(self.database, registration_open=True, drop_open=False)
         client = drop_closed.test_client()
         sign_in(client)
-        self.assertIn(b"Registration successful.", self.action(client, "/register/1").data)
+        self.assertIn(b"Registration successful.", self.action(client, "/register/1", confirm_repeat="yes").data)
         denied = self.action(client, "/drop/1", form_page="/timetable").data
         self.assertIn(b"Drop period is closed.", denied)
         self.assertEqual((self.records(), self.seats(1)), ([("leen", 1)], 7))
@@ -181,8 +217,8 @@ class EnrollmentTests(unittest.TestCase):
     def test_timetable_and_drop_are_scoped_to_the_signed_in_student(self):
         first = self.student()
         second = self.student("S1002")
-        self.action(first, "/register/1")
-        self.action(second, "/register/3")
+        self.action(first, "/register/1", confirm_repeat="yes")
+        self.action(second, "/register/3", confirm_repeat="yes")
         own = second.get("/timetable?student=leen").data
         self.assertIn(b"Programming I", own)
         self.assertNotIn(b"Data Structures", own)
@@ -199,12 +235,71 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(sum(b"You are not enrolled in this section." in page for page in results), 1)
         self.assertEqual((self.records(), self.seats(5)), ([], 1))
 
-    def test_duplicate_section_and_second_section_of_same_course(self):
+    def test_duplicate_section_is_rejected_and_switch_requires_confirmation(self):
         client = self.student()
-        self.action(client, "/register/1")
-        for path in ("/register/1", "/register/2"):
-            with self.subTest(path=path):
-                self.assertIn(b"already enrolled in this course", self.action(client, path).data)
+        self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"already enrolled in this section", self.action(client, "/register/1").data)
+        prompt = self.action(client, "/register/80")
+        self.assertIn(b"Switch sections", prompt.data)
+        self.assertIn(b"Section 01", prompt.data)
+        self.assertNotIn(b"Repeat course", prompt.data)
+        self.assertEqual((self.records(), self.seats(1), self.seats(80)), ([("leen", 1)], 7, 15))
+        confirmed = self.action(client, "/register/80", switch_from="1")
+        self.assertIn(b"Section switched successfully.", confirmed.data)
+        self.assertEqual((self.records(), self.seats(1), self.seats(80)), ([("leen", 80)], 8, 14))
+
+    def test_failed_switch_keeps_current_section(self):
+        client = self.student()
+        self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"Switch sections", self.action(client, "/register/80").data)
+        self.action(client, "/register/7")
+        self.assertIn(b"Timetable conflict with CS220", self.action(client, "/register/80", switch_from="1").data)
+        self.assertEqual(self.records(), [("leen", 1), ("leen", 7)])
+        self.assertEqual((self.seats(1), self.seats(80)), (7, 15))
+
+    def test_cancelling_switch_keeps_current_enrollment_and_seats(self):
+        client = self.student()
+        self.action(client, "/register/7")
+        search = "/catalog?q=CS220"
+        prompt = self.action(client, "/register/81", q="CS220")
+        self.assertIn(b'href="/catalog?q=CS220">Cancel</a>', prompt.data)
+
+        cancelled = client.get(search)
+        self.assertIn(b'value="CS220"', cancelled.data)
+        self.assertNotIn(b"Switching to Section 02 will drop", cancelled.data)
+        self.assertEqual(self.records(), [("leen", 7)])
+        self.assertEqual((self.seats(7), self.seats(81)), (19, 16))
+
+    def test_catalog_offers_section_switch_only_to_enrolled_student(self):
+        client = self.student()
+        self.action(client, "/register/7")
+        catalog = client.get("/catalog?q=CS220").data
+        self.assertIn(b'class="enrolled-tag">Enrolled', catalog)
+        self.assertIn(b'aria-label="Switch to CS220 section 02"', catalog)
+        self.assertNotIn(b'aria-label="Register for CS220 section 01"', catalog)
+
+        other_catalog = self.student("S1002").get("/catalog?q=CS220").data
+        self.assertNotIn(b'aria-label="Switch to CS220', other_catalog)
+        self.assertIn(b'aria-label="Register for CS220 section 01"', other_catalog)
+
+        prompt = self.action(client, "/register/81", q="CS220")
+        self.assertIn(b"Switching to Section 02 will drop your current section.", prompt.data)
+        self.assertEqual((self.records(), self.seats(7), self.seats(81)), ([("leen", 7)], 19, 16))
+        confirmed = self.action(client, "/register/81", q="CS220", switch_from="7")
+        self.assertIn(b"Section switched successfully.", confirmed.data)
+        self.assertEqual((self.records(), self.seats(7), self.seats(81)), ([("leen", 81)], 20, 15))
+        timetable = client.get("/timetable").get_data(as_text=True)
+        self.assertIn('aria-label="Drop CS220 section 02"', timetable)
+        self.assertIn("13:00–14:15", timetable)
+        self.assertNotIn('aria-label="Drop CS220 section 01"', timetable)
+        self.assertNotIn("11:15–12:30", timetable)
+
+    def test_closed_drop_period_prevents_replacing_a_section(self):
+        app = create_app(self.database, drop_open=False)
+        client = app.test_client()
+        sign_in(client)
+        self.action(client, "/register/1", confirm_repeat="yes")
+        self.assertIn(b"when the drop period is open.", self.action(client, "/register/80", switch_from="1").data)
         self.assertEqual(self.records(), [("leen", 1)])
 
     def test_missing_and_out_of_range_section(self):
@@ -214,7 +309,7 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual(self.records(), [])
 
     def test_closed_registration_preserves_existing_enrollment(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         closed = create_app(self.database, registration_open=False)
         client = closed.test_client()
         sign_in(client)
@@ -230,7 +325,7 @@ class EnrollmentTests(unittest.TestCase):
         self.assertEqual((len(self.records()), self.seats(5)), (1, 0))
 
     def test_signed_in_student_cannot_register_for_another_student(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         other = self.student("S1002")
         self.assertIn(b"Registration successful.", self.action(other, "/register/5", student="leen").data)
         self.assertEqual(self.records(), [("S1002", 5), ("leen", 1)])
@@ -265,17 +360,17 @@ class EnrollmentTests(unittest.TestCase):
         client = self.student()
         original = enrollment.register
 
-        def register_then_fail(*args):
-            original(*args)
+        def register_then_fail(*args, **kwargs):
+            original(*args, **kwargs)
             raise RuntimeError("simulated failure")
 
         with patch("src.enrollment.register", side_effect=register_then_fail):
             with self.assertRaisesRegex(RuntimeError, "simulated failure"):
-                self.action(client, "/register/1")
+                self.action(client, "/register/1", confirm_repeat="yes")
         self.assertEqual((self.records(), self.seats(1)), ([], 8))
 
     def test_reopening_database_preserves_catalog_and_enrollment(self):
-        self.action(self.student(), "/register/1")
+        self.action(self.student(), "/register/1", confirm_repeat="yes")
         with sqlite3.connect(self.database) as connection:
             connection.execute("UPDATE course SET name = ? WHERE code = ?", ("Updated title", "CS201"))
         create_app(self.database)

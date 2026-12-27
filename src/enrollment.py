@@ -6,6 +6,10 @@ class EnrollmentRejected(Exception):
     """A rule prevented the requested enrollment change."""
 
 
+class RegistrationConfirmationRequired(Exception):
+    """The student needs to confirm a retake or section switch."""
+
+
 def verify_prerequisites(connection, student, course):
     missing = connection.execute(
         """SELECT required_code FROM prerequisite
@@ -27,7 +31,7 @@ def check_seats(connection, section_id):
         raise EnrollmentRejected("Section is full.")
 
 
-def check_conflicts(connection, student, section_id):
+def check_conflicts(connection, student, section_id, current_id=None):
     conflict = connection.execute(
         """SELECT c.code, c.name
            FROM meeting_time AS proposed
@@ -37,9 +41,9 @@ def check_conflicts(connection, student, section_id):
            JOIN enrollment AS e ON e.section_id = existing.section_id
            JOIN section AS s ON s.id = existing.section_id
            JOIN course AS c ON c.code = s.code
-           WHERE proposed.section_id = ? AND e.student = ?
+           WHERE proposed.section_id = ? AND e.student = ? AND e.section_id IS NOT ?
            ORDER BY c.code LIMIT 1""",
-        (section_id, student),
+        (section_id, student, current_id),
     ).fetchone()
     if conflict:
         raise EnrollmentRejected(
@@ -47,24 +51,33 @@ def check_conflicts(connection, student, section_id):
         )
 
 
-def register(connection, student, section_id, registration_open):
+def register(connection, student, section_id, registration_open, *,
+             drop_open=False, confirm_repeat=False, switch_from=None):
     if not registration_open:
         raise EnrollmentRejected("Registration period is closed.")
-    target = connection.execute(
-        "SELECT code FROM section WHERE id = ?", (section_id,)
-    ).fetchone()
+    target = store.registration_choice(connection, student, section_id)
     if target is None:
         raise EnrollmentRejected("Section was not found.")
-    duplicate = connection.execute(
-        """SELECT 1 FROM enrollment AS e JOIN section AS s ON s.id = e.section_id
-           WHERE e.student = ? AND s.code = ?""",
-        (student, target["code"]),
-    ).fetchone()
-    if duplicate:
-        raise EnrollmentRejected("You are already enrolled in this course.")
+    current_id = target["current_id"]
+    if current_id == section_id:
+        raise EnrollmentRejected("You are already enrolled in this section. Choose another section to switch.")
+    if switch_from is not None and switch_from != current_id:
+        raise EnrollmentRejected("Your enrollment changed. Select the section again.")
+    if current_id is not None and not drop_open:
+        raise EnrollmentRejected("You can switch sections when the drop period is open.")
     verify_prerequisites(connection, student, target["code"])
     check_seats(connection, section_id)
-    check_conflicts(connection, student, section_id)
+    check_conflicts(connection, student, section_id, current_id)
+    if current_id is not None:
+        if switch_from is None:
+            raise RegistrationConfirmationRequired
+        connection.execute(
+            "UPDATE enrollment SET section_id = ? WHERE student = ? AND section_id = ?",
+            (section_id, student, current_id),
+        )
+        return "Section switched successfully."
+    if target["passed"] and not confirm_repeat:
+        raise RegistrationConfirmationRequired
     connection.execute("INSERT INTO enrollment VALUES (?, ?)", (student, section_id))
 
 
