@@ -2,7 +2,7 @@
 
 The [use case diagram](../uml/rendered/use_cases.svg) shows five student goals
 and three checks included by registration. The checks run in order after the
-session, period, section, and duplicate-course checks. A rejection ends the
+session, period, section, and current enrollment checks. A rejection ends the
 request at the first failed check. The Student is the only direct actor.
 
 ## UC1 Sign In
@@ -11,11 +11,11 @@ request at the first failed check. The Student is the only direct actor.
 - **Precondition** — A demo account exists.
 - **Trigger** — The student submits the sign-in form.
 - **Success postcondition** — A one-hour server-side session is created and the
-  student reaches the catalog.
+  student reaches their weekly timetable.
 
 1. The student enters a username and password.
 2. The system verifies the form token and credentials.
-3. The system replaces any session associated with that browser and opens the catalog.
+3. The system replaces any session associated with that browser and opens the student's weekly timetable.
 
 **Alternatives.** 2a. Invalid credentials show a generic error and allow a
 retry. 2b. An invalid form asks the student to reload. 3a. When the student
