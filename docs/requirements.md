@@ -11,12 +11,12 @@ independent open/closed settings for the demo semester.
 
 ## Functional requirements
 
-FR-01 through FR-08 describe implemented flows on the Phase 3 branch. The
-incremental development plan records their review and version checkpoints.
+FR-01 through FR-08 describe the student-facing flows. The incremental
+development plan records their review and version checkpoints.
 
 | ID | Requirement | Acceptance criteria | Use case |
 | --- | --- | --- | --- |
-| FR-01 | The system shall sign in students using demo accounts. | Valid credentials open the catalog with an authenticated session. Invalid credentials show a sign-in error and allow a retry. Signing out ends the session. | [UC1](use_case_descriptions.md#uc1-sign-in) |
+| FR-01 | The system shall sign in students using demo accounts. | Valid credentials open the student's timetable with an authenticated session. Invalid credentials show a sign-in error and allow a retry. Signing out ends the session. | [UC1](use_case_descriptions.md#uc1-sign-in) |
 | FR-02 | The system shall let a signed-in student search courses by code or name. | A Unicode case-insensitive substring search shows matching sections with meeting times and available seats. An empty query shows the catalog. A query with zero matches shows an empty-result message. A section awaiting a schedule is marked “To be announced.” | [UC2](use_case_descriptions.md#uc2-search-courses) |
 | FR-03 | The system shall register a signed-in student in one section per course when the applicable checks pass. | Registration uses one seat. A previously passed course requires retake confirmation. Switching sections requires confirmation and open registration and drop periods. A successful switch releases the old seat and uses one new seat. A rejected or cancelled request leaves enrollment and seat counts unchanged. | [UC3](use_case_descriptions.md#uc3-register-for-section) |
 | FR-04 | The system shall verify that the student has passed every prerequisite for the selected course. | Registration proceeds if all prerequisites are satisfied. If any are missing, the system lists their course codes and rejects registration. | [UC4](use_case_descriptions.md#uc4-verify-prerequisites), included in UC3 |
