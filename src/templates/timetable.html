@@ -27,7 +27,8 @@
     {% endfor %}
   </div>
   {% endif %}
-  <h2>Enrolled sections</h2>
+  {% set section_count = meetings | map(attribute='id') | unique | list | length %}
+  <h2>Enrolled sections ({{ section_count }})</h2>
   <div class="table-surface">
     <table class="list" aria-label="Weekly meetings">
       <thead><tr>
