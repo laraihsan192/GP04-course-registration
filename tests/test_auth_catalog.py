@@ -22,9 +22,16 @@ class SignInAndCatalogTests(unittest.TestCase):
         self.assertEqual(self.client.get("/").location, "/timetable")
 
     def test_invalid_sign_in(self):
-        response = sign_in(self.client, password="wrong")
+        response = sign_in(
+            self.client, username="S1002", password="incorrect-test-password"
+        )
         self.assertIn(b"Try again", response.data)
+        self.assertIn(b'name="username" value="S1002"', response.data)
+        self.assertNotIn(b"incorrect-test-password", response.data)
         self.assertEqual(self.client.get("/catalog").location, "/")
+
+        retry = sign_in(self.client, username="S1002", password="demo123")
+        self.assertEqual(retry.location, "/timetable")
 
     def test_catalog_requires_sign_in(self):
         self.assertEqual(self.client.get("/catalog").location, "/")
