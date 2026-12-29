@@ -39,21 +39,28 @@ def check_seats(connection, section_id):
 
 def check_conflicts(connection, student, section_id, current_id=None):
     conflict = connection.execute(
-        """SELECT c.code, c.name
+        """SELECT c.code, c.name, existing.day,
+                  existing.start_time AS existing_start,
+                  existing.end_time AS existing_end,
+                  proposed.start_time AS proposed_start,
+                  proposed.end_time AS proposed_end
            FROM meeting_time AS proposed
            JOIN meeting_time AS existing ON proposed.day = existing.day
                AND meeting_minutes(proposed.start_time) < meeting_minutes(existing.end_time)
                AND meeting_minutes(existing.start_time) < meeting_minutes(proposed.end_time)
            JOIN enrollment AS e ON e.section_id = existing.section_id
-           JOIN section AS s ON s.id = existing.section_id
+           JOIN section AS s ON s.id = e.section_id
            JOIN course AS c ON c.code = s.code
            WHERE proposed.section_id = ? AND e.student = ? AND e.section_id IS NOT ?
-           ORDER BY c.code LIMIT 1""",
+           ORDER BY c.code, proposed.id, existing.id LIMIT 1""",
         (section_id, student, current_id),
     ).fetchone()
     if conflict:
         raise EnrollmentRejected(
-            f"Timetable conflict with {conflict['code']} {conflict['name']}."
+            f"Timetable conflict with {conflict['code']} {conflict['name']}. "
+            f"On {conflict['day']}, the selected section meets "
+            f"{conflict['proposed_start']}-{conflict['proposed_end']} and your "
+            f"enrolled section meets {conflict['existing_start']}-{conflict['existing_end']}."
         )
 
 
