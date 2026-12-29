@@ -101,7 +101,7 @@ contributed to the following parts of the project.
 
 | Team member | What they did | Commits |
 | --- | --- | ---: |
-| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 9 |
+| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 23 |
 | Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 6 |
 | Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. | 4 |
 | Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 31 |
