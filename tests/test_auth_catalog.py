@@ -57,3 +57,4 @@ class SignInAndCatalogTests(unittest.TestCase):
         self.sign_in()
         response = self.client.get("/catalog", query_string={"q": "xyz"})
         self.assertIn(b"No matching courses", response.data)
+        self.assertIn(b'href="/catalog">Show all courses</a>', response.data)
