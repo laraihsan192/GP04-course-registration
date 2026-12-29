@@ -41,11 +41,13 @@
           <td>{% if meeting.start_time %}{{ meeting.start_time }}–{{ meeting.end_time }}{% endif %}</td>
           <td>{{ meeting.code }} · {{ meeting.name }}</td><td>{{ meeting.number }}</td>
           <td>
-            {% if meeting.first_meeting %}
+            {% if meeting.first_meeting and drop_open %}
             <form method="post" action="{{ url_for('drop', section_id=meeting.id) }}">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <button class="drop" aria-label="Drop {{ meeting.code }} section {{ meeting.number }}">Drop</button>
             </form>
+            {% elif meeting.first_meeting %}
+            <span>Drop period closed</span>
             {% endif %}
           </td>
         </tr>
