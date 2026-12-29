@@ -27,7 +27,8 @@
     {% endfor %}
   </div>
   {% endif %}
-  <h2>Enrolled sections</h2>
+  {% set section_count = meetings | map(attribute='id') | unique | list | length %}
+  <h2>Enrolled sections ({{ section_count }})</h2>
   <div class="table-surface">
     <table class="list" aria-label="Weekly meetings">
       <thead><tr>
@@ -42,7 +43,9 @@
           <td>{{ meeting.code }} · {{ meeting.name }}</td><td>{{ meeting.number }}</td>
           <td>
             {% if meeting.first_meeting and drop_open %}
-            <form method="post" action="{{ url_for('drop', section_id=meeting.id) }}">
+            <form method="post"
+                  action="{{ url_for('drop', section_id=meeting.id) }}"
+                  onsubmit="return window.confirm('Drop this section from your timetable?')">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <button class="drop" aria-label="Drop {{ meeting.code }} section {{ meeting.number }}">Drop</button>
             </form>
