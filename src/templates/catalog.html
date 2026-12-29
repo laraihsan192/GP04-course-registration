@@ -33,6 +33,10 @@
     <label>Course name or code <input name="q" value="{{ query }}"></label>
     <button>Search</button>
   </form>
+  {% if query %}
+  {% set result_count = sections | length %}
+  <p>{{ result_count }} {{ 'section' if result_count == 1 else 'sections' }} found for “{{ query }}”.</p>
+  {% endif %}
   {% if sections %}
   <div class="table-surface">
     <table class="catalog" aria-label="Course sections">
