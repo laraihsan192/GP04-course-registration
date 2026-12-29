@@ -32,6 +32,9 @@
   <form method="get" class="search">
     <label>Course name or code <input name="q" value="{{ query }}"></label>
     <button>Search</button>
+    {% if query %}
+<a href="{{ url_for('catalog') }}">Clear search</a>
+{% endif %}
   </form>
   {% if sections %}
   <div class="table-surface">
