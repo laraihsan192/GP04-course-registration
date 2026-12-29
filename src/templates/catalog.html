@@ -52,6 +52,8 @@
           <td>
             {% if section.current_id == section.id %}
             <span class="enrolled-tag">Enrolled</span>
+            {% elif section.current_id is not none and not drop_open %}
+            <span>Switching unavailable while the drop period is closed</span>
             {% else %}
             {% if section.seats <= 0 %}<span class="tag">Full</span>{% endif %}
             <form method="post" action="{{ url_for('register', section_id=section.id) }}">
