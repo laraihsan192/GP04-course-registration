@@ -12,14 +12,20 @@ class RegistrationConfirmationRequired(Exception):
 
 def verify_prerequisites(connection, student, course):
     missing = connection.execute(
-        """SELECT required_code FROM prerequisite
-           WHERE code = ? AND required_code NOT IN (
+        """SELECT p.required_code, c.name
+           FROM prerequisite AS p
+           LEFT JOIN course AS c ON c.code = p.required_code
+           WHERE p.code = ? AND p.required_code NOT IN (
                SELECT code FROM passed_course WHERE student = ?
-           ) ORDER BY required_code""",
+           ) ORDER BY p.required_code""",
         (course, student),
     ).fetchall()
     if missing:
-        names = ", ".join(row["required_code"] for row in missing)
+        names = ", ".join(
+            f"{row['required_code']} ({row['name']})"
+            if row["name"] else row["required_code"]
+            for row in missing
+        )
         raise EnrollmentRejected(f"Missing prerequisites: {names}.")
 
 
