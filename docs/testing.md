@@ -91,3 +91,7 @@ Desktop Safari used a fresh demo database.
 | Cancel the switch | Section 01 stays enrolled. Sections 01 and 02 still show 19 and 16 available seats, respectively. |
 | Reopen and confirm the switch | The app confirms the switch. Section 01 returns to 20 available seats, and Section 02 drops to 15. |
 | Open **My timetable** | Only CS220 Section 02 remains, on Wednesday from 13:00 to 14:15. |
+
+### Automated tests on `main`
+
+The Python test suite passed on commit `24f10a3`. See the [GitHub Actions run](https://github.com/laraihsan192/group04-course-registration/actions/runs/52645273401).
