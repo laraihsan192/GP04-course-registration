@@ -13,18 +13,18 @@ been reviewed and merged through a pull request. We’ll keep the branches
 after merging.
 
 The requirement IDs come from the [requirements document](requirements.md).
-The diagram, module, and test links point to planned paths and will work
-once those files are added to the repository.
+This snapshot contains the working sign-in and search increment. Links to
+later work point to those tagged snapshots.
 
 | Version | Type | Capability / Scope | Deliverable / Evidence | Requirements / Design Links |
 | --- | --- | --- | --- | --- |
 | `v0.1.0-design` | Design | Demo sign-in and course search | Sign-in and search flows, course and section data model | FR-01–02 · [Architecture](architecture.md), [Use cases](../uml/use_cases.md), [Data model](../uml/data_model.md) |
-| `v0.1.0` | Working | Demo sign-in and course search | Sign-in and search demo, passing tests run by the coding agent | FR-01–02 · [Accounts](../src/accounts/), [Catalog](../src/catalog/), [Tests](../tests/test_auth_catalog.py) |
+| `v0.1.0` | Working | Demo sign-in and course search | Sign-in and search demo, passing automated tests | FR-01–02 · [Prototype](../src/app.py), [Tests](../tests/test_auth_catalog.py) |
 | `v0.2.0-design` | Design | Section registration and enrollment checks | Registration flow with success and rejection paths | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Registration sequence](../uml/register_sequence.md) |
-| `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing enrollment and last-seat tests run by the coding agent | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](../src/enrollment/), [Tests](../tests/test_registration.py) |
-| `v0.3.0-design` | Design | Drop a section and view the semester timetable | Drop flow and timetable design | FR-07–08, NFR-01 · [Drop sequence](../uml/drop_sequence.mmd), [Architecture](architecture.md) |
-| `v0.3.0` | Working | Drop a section and view the semester timetable | Drop and timetable demo, passing tests run by the coding agent | FR-07–08, NFR-01 · [Enrollment](../src/enrollment/), [Timetable](../src/timetable/), [Tests](../tests/test_drop_timetable.py) |
-| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, and `se_report_group_04.pdf` | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [End-to-end tests](../tests/test_student_workflow.py) |
+| `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing enrollment and last-seat tests run by the coding agent | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](https://github.com/laraihsan192/group04-course-registration/blob/v0.2.0/src/enrollment.py), [Tests](https://github.com/laraihsan192/group04-course-registration/blob/v0.2.0/tests/test_enrollment.py) |
+| `v0.3.0-design` | Design | Drop a section and view the semester timetable | Drop flow and timetable design | FR-07–08, NFR-01 · [Drop sequence](https://github.com/laraihsan192/group04-course-registration/blob/v0.3.0-design/docs/use_case_descriptions.md#uc7-drop-section), [Architecture](architecture.md) |
+| `v0.3.0` | Working | Drop a section and view the semester timetable | Drop and timetable demo, passing tests run by the coding agent | FR-07–08, NFR-01 · [Enrollment](https://github.com/laraihsan192/group04-course-registration/blob/v0.3.0/src/enrollment.py), [Timetable](https://github.com/laraihsan192/group04-course-registration/blob/v0.3.0/src/templates/timetable.html), [Tests](https://github.com/laraihsan192/group04-course-registration/blob/v0.3.0/tests/test_enrollment.py) |
+| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, a demo video, and presentation slides | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [End-to-end tests](https://github.com/laraihsan192/group04-course-registration/blob/v1.0.0/tests/test_enrollment.py) |
 
 ## v0.1.0-design — Sign-in and course search
 
@@ -65,5 +65,5 @@ once those files are added to the repository.
 ## v1.0.0 — Final integrated release
 
 - **Main question** — Can a student complete the whole workflow from signing in to dropping a section?
-- **Tools** — Browser, automated tests, GitHub, and the final PDF report.
-- **Acceptance criteria** — The team can sign in as Leen, find a course, register during the registration period, see the section on her timetable, and drop it during the allowed drop period. The end-to-end tests pass, the setup instructions work, and the final diagrams, report, traceability matrix, and AI development log reflect the released system.
+- **Tools** — Browser, automated tests, GitHub, and the presentation slides.
+- **Acceptance criteria** — The team can sign in as Leen, find a course, register during the registration period, see the section on her timetable, and drop it during the allowed drop period. The end-to-end tests pass, the setup instructions work, and the final diagrams, presentation slides, and traceability matrix reflect the released system.
