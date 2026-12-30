@@ -35,7 +35,10 @@
   </form>
   {% if query %}
   {% set result_count = sections | length %}
-  <p>{{ result_count }} {{ 'section' if result_count == 1 else 'sections' }} found for “{{ query }}”.</p>
+    <p>
+    {{ result_count }} {{ 'section' if result_count == 1 else 'sections' }} found for “{{ query }}”.
+    {% if sections %}<a href="{{ url_for('catalog') }}">Clear search</a>{% endif %}
+  </p>
   {% endif %}
   {% if sections %}
   <div class="table-surface">
