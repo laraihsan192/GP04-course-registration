@@ -58,3 +58,10 @@ class SignInAndCatalogTests(unittest.TestCase):
         response = self.client.get("/catalog", query_string={"q": "xyz"})
         self.assertIn(b"No matching courses", response.data)
         self.assertIn(b'href="/catalog">Show all courses</a>', response.data)
+
+    def test_search_ignores_spaces_around_course_code(self):
+        self.sign_in()
+        response = self.client.get("/catalog", query_string={"q": "  CS201  "})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"<td>CS201</td>", response.data)
+        self.assertNotIn(b"<td>CS101</td>", response.data)
