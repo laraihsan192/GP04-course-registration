@@ -22,3 +22,13 @@ class WeekGridTests(unittest.TestCase):
             for block in day["blocks"]:
                 self.assertGreaterEqual(block["top"], 0)
                 self.assertLessEqual(block["top"] + block["height"], week["height"])
+
+
+    def test_weekday_timetable_hides_weekend_columns(self):
+        week = week_grid([meeting("Thursday", "10:00", "11:15")])
+
+        self.assertEqual(
+            [day["name"] for day in week["days"]],
+            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+        )
+        self.assertEqual(week["days"][-1]["blocks"][0]["start"], "10:00")
