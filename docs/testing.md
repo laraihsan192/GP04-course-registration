@@ -95,3 +95,7 @@ Desktop Safari used a fresh demo database.
 ### Automated tests on `main`
 
 The Python test suite passed on commit `24f10a3`. See the [GitHub Actions run](https://github.com/laraihsan192/group04-course-registration/actions/runs/52645273401).
+
+### Sunday–Thursday timetable coverage
+
+The [weekly timetable test](../tests/test_week_view.py) checks that a Thursday class appears at 10:00 and that Friday and Saturday are hidden when no classes are scheduled on those days.
