@@ -50,6 +50,17 @@ catalog labels it **Enrolled** and offers **Switch section** for Section 02.
 Open **My timetable** to see the enrolled meetings. Dropping a section there
 removes its meetings and frees a seat in the catalog. Wide screens show a weekly grid above the list of sections.
 
+For a full section, choose **Notify me** to add a seat alert. When a drop or
+section switch frees a seat, the alert appears under **Seat alerts** on
+**My timetable**. Use **Check current availability** to return to the catalog.
+Students can cancel a pending alert or dismiss one they have read. Alerts
+appear in the app and seats remain available to any eligible student who
+registers first.
+
+To demo the alert, register for the only seat in STAT201 as `leen`. In a
+separate browser session, sign in as `S1002` and choose **Notify me** for
+STAT201. Drop the section as `leen`, then reload the timetable for `S1002`.
+
 The default demo database is `instance/catalog.sqlite3`. Set `COURSE_DB`
 to a new file path for a clean demo. Set `COURSE_REGISTRATION_OPEN=0` or
 `COURSE_DROP_OPEN=0` before starting Flask to close either period. Both periods
@@ -97,15 +108,16 @@ results, and any unverified checks in [the testing record](docs/testing.md).
 
 ## Contributions
 
-We worked together on the first design checkpoint. Each team member
-contributed to the following parts of the project.
+The team collaborated on requirements, design, implementation, testing, and
+review. The table records each member’s main contributions and the commits
+credited to their GitHub account. Design discussions, joint work, and reviews
+also contributed to the project.
 
-| Team member | What they did | Commits |
+| Team member | Main contributions | Commits |
 | --- | --- | ---: |
-| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 19 |
-| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 13 |
-| Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. Added the [catalog reset test](https://github.com/laraihsan192/group04-course-registration/pull/27) and [linked it to FR-02](https://github.com/laraihsan192/group04-course-registration/pull/28). | 14 |
-| Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 32 |
+| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements and development plan, and added timetable print styling. | 19 |
+| Leen Munther Hasan | Designed the course and section data model and contributed to the architecture, traceability, catalog improvements, and timetable tests. | 13 |
+| Leen Tawfiq Hosary | Drafted the architecture and UML use case and sequence diagrams, and contributed to catalog search and weekday timetable testing. | 14 |
+| Leen Wael Albitar | Integrated sign-in and course search, registration, and timetable workflows, with automated tests and browser verification. | 32 |
 
-
-Counts reflect unique non-merge commits reachable from `main` as of this README update.
+Counts reflect unique non-merge commits reachable from the [audited main snapshot](https://github.com/laraihsan192/group04-course-registration/commit/e70290113b6bae5c89ac2c6ceac72eaa9e368935).

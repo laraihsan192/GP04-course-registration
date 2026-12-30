@@ -214,6 +214,60 @@ class EnrollmentTests(unittest.TestCase):
         self.assertIn(b"Section dropped successfully.", dropped)
         self.assertEqual((self.records(), self.seats(1)), ([], 8))
 
+    def test_seat_alert_survives_sign_in_and_is_private_after_drop(self):
+        holder = self.student()
+        watcher = self.student("S1002")
+        other = self.student("S1003")
+        self.action(holder, "/register/5")
+        self.assertIn(b"Notify me", watcher.get("/catalog?q=STAT201").data)
+        watched = self.action(watcher, "/seat-alert/5", q="STAT201").data
+        self.assertIn(b"Seat alert saved", watched)
+        self.assertIn(b"Seat alert on", watched)
+        self.action(watcher, "/seat-alert/5")
+        self.assertIn(b"Waiting for a seat to open.", watcher.get("/timetable").data)
+
+        self.action(holder, "/drop/5", form_page="/timetable")
+        self.action(watcher, "/logout", form_page="/timetable")
+        watcher = self.student("S1002")
+        alerts = watcher.get("/timetable").data
+        self.assertEqual(alerts.count(b"A seat opened."), 1)
+        self.assertNotIn(b"A seat opened.", other.get("/timetable").data)
+        self.assertEqual(self.records(), [])
+        self.assertEqual(self.seats(5), 1)
+        registered = self.action(watcher, "/register/5").data
+        self.assertIn(b"Registration successful.", registered)
+        self.assertNotIn(b"A seat opened.", watcher.get("/timetable").data)
+
+    def test_switch_releases_seat_alert_and_cancelled_watch_stays_cancelled(self):
+        with store.connect(self.database) as connection:
+            connection.execute("UPDATE section SET capacity = 1 WHERE id = 7")
+        holder = self.student()
+        watcher = self.student("S1002")
+        cancelled = self.student("S1003")
+        self.action(holder, "/register/7")
+        for student in (watcher, cancelled):
+            self.action(student, "/seat-alert/7")
+        removed = self.action(cancelled, "/seat-alert/7/remove", form_page="/timetable").data
+        self.assertIn(b"Seat alert removed.", removed)
+        self.action(holder, "/register/81")
+        self.assertIn(b"Waiting for a seat to open.", watcher.get("/timetable").data)
+        switched = self.action(holder, "/register/81", switch_from="7").data
+        self.assertIn(b"Section switched successfully.", switched)
+        self.assertIn(b"A seat opened.", watcher.get("/timetable").data)
+        self.assertNotIn(b"A seat opened.", cancelled.get("/timetable").data)
+        self.assertEqual(self.records(), [("leen", 81)])
+
+    def test_seat_watch_rejects_open_section_and_uses_authenticated_form(self):
+        watcher = self.student("S1002")
+        self.assertEqual(watcher.post("/seat-alert/2").status_code, 400)
+        anonymous = self.app.test_client()
+        token = csrf(anonymous.get("/"))
+        response = anonymous.post("/seat-alert/2", data={"csrf": token})
+        self.assertEqual((response.status_code, response.location), (303, "/"))
+        rejected = self.action(watcher, "/seat-alert/5", q="STAT201").data
+        self.assertIn(b"already has an available seat", rejected)
+        self.assertNotIn(b"Waiting for a seat to open.", watcher.get("/timetable").data)
+
     def test_timetable_and_drop_are_scoped_to_the_signed_in_student(self):
         first = self.student()
         second = self.student("S1002")

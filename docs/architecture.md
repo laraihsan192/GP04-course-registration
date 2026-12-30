@@ -49,6 +49,16 @@ flows to the Student actor.
   retains sections with times to be announced.
 - [Templates](../src/templates/) show demo sign-in, the catalog, and the timetable with enrollment feedback.
 
+## Seat alerts
+
+A signed-in student can request an alert for a full section during registration.
+SQLite stores one alert per student and section. When a drop or switch frees a
+seat, the enrollment transaction marks pending alerts for that section as
+notified. The timetable reads only the signed-in student’s alerts. A student
+can cancel or dismiss an alert, and successful registration clears their
+alert for that section. The catalog provides current availability because
+a seat may be taken between the alert and the registration attempt.
+
 Render from the repository root with PlantUML 1.2026.1 and its bundled C4 library.
 
 ```sh
