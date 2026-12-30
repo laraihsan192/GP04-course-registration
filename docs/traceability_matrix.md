@@ -18,7 +18,7 @@ Every functional requirement has a primary use case. UC3 includes UC4–UC6.
 ## Requirements → design → code → tests
 
 Version numbers describe the planned increments in the [development plan](incremental_development_plan.md).
-Test evidence covers the Phase 2 baseline and the Phase 3 branch. See the [test record](testing.md).
+See the [test record](testing.md) for baseline walkthroughs and integrated test results.
 
 | Requirement | Use case and design | Increment | Implementation | Tests | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -31,4 +31,4 @@ Test evidence covers the Phase 2 baseline and the Phase 3 branch. See the [test 
 | FR-07 | UC7 · [Drop flow](use_case_descriptions.md#uc7-drop-section) | 0.3 | [app.py](../src/app.py) · drop route. [enrollment.py](../src/enrollment.py) · ownership and deletion | [Enrollment tests](../tests/test_enrollment.py) · seat release, closed period, repeated drop, and simultaneous drops. | Verified |
 | FR-08 | UC8 · [Data model](../uml/data_model.md), [timetable flow](use_case_descriptions.md#uc8-view-timetable) | 0.3 | [store.py](../src/store.py) · ordered timetable. [timetable template](../src/templates/timetable.html) · meetings, empty view, and drop link | [Enrollment tests](../tests/test_enrollment.py) · weekday/time order, empty view, unscheduled sections, and student isolation. [Week view tests](../tests/test_week_view.py) · grid layout, weekday columns, unscheduled classes, and back-to-back blocks. | Verified |
 | NFR-01 | UC1, UC3, UC7, UC8 · [Web components](../uml/rendered/component_app.svg) | 0.1–0.3 | [app.py](../src/app.py) · session lookup and form protection. [store.py](../src/store.py) and [enrollment.py](../src/enrollment.py) · student-scoped queries and writes | [Enrollment tests](../tests/test_enrollment.py) · anonymous requests, cross-account isolation, form tokens, logout, and expiry. | Verified |
-| NFR-02 | UC3 and UC5 · [Registration sequence](../uml/rendered/registration_sequence.svg) | 0.2 | [store.py](../src/store.py) · write transaction. [enrollment.py](../src/enrollment.py) · check and insert | [Enrollment tests](../tests/test_enrollment.py) · two clients contend for the final seat and exactly one succeeds. | Verified |
+| NFR-02 | UC3 and UC5 · [Registration sequence](../uml/rendered/registration_sequence.svg) | 0.2 | [store.py](../src/store.py) · write transaction. [enrollment.py](../src/enrollment.py) · check and write enrollment | [Enrollment tests](../tests/test_enrollment.py) · two clients contend for the final seat and exactly one succeeds. | Verified |

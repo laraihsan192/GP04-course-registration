@@ -99,3 +99,14 @@ The Python test suite passed on commit `24f10a3`. See the [GitHub Actions run](h
 ### Sunday–Thursday timetable coverage
 
 The [weekly timetable test](../tests/test_week_view.py) checks that a Thursday class appears at 10:00 and that Friday and Saturday are hidden when no classes are scheduled on those days.
+
+### Screen and print layout regression
+
+The full suite passed all 43 tests for the screen stylesheet restoration.
+Desktop Safari used a fresh demo database. The campus illustration and
+sign-in layout displayed, sign-in opened the timetable, and the catalog
+identified full sections. Confirming a CS201 retake and switching from
+Section 01 to Section 03 left only Section 03 in the timetable grid and table.
+Safari’s A4 print preview showed the meeting table with its headings and
+omitted enrollment controls and the screen grid. Drop behavior was covered
+by the automated suite for this update.

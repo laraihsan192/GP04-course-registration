@@ -35,7 +35,7 @@
   </form>
   {% if query %}
   {% set result_count = sections | length %}
-    <p>
+  <p>
     {{ result_count }} {{ 'section' if result_count == 1 else 'sections' }} found for “{{ query }}”.
     {% if sections %}<a href="{{ url_for('catalog') }}">Clear search</a>{% endif %}
   </p>
@@ -57,11 +57,11 @@
             <span class="enrolled-tag">Enrolled</span>
             {% elif section.current_id is not none and not drop_open %}
             <span>Switching unavailable while the drop period is closed</span>
-                             {% elif section.seats <= 0 %}
-         <span class="tag">Full</span>
-         {% elif not registration_open %}
-         <span>Registration closed</span>
-         {% else %}
+            {% elif section.seats <= 0 %}
+            <span class="tag">Full</span>
+            {% elif not registration_open %}
+            <span>Registration closed</span>
+            {% else %}
             <form method="post" action="{{ url_for('register', section_id=section.id) }}">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <input type="hidden" name="q" value="{{ query }}">

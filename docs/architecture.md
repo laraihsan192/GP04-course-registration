@@ -35,8 +35,9 @@ flows to the Student actor.
   SameSite=Strict cookie with a one-hour server-side record. Logout revokes the
   record.
 - [Enrollment rules](../src/enrollment.py) check the active period, duplicate
-  enrollment, prerequisites, capacity and timetable conflicts before inserting.
-  Drops apply only to the signed-in student’s enrollment while the drop period is open.
+  enrollment, prerequisites, capacity and timetable conflicts before enrolling. They also handle
+  retake confirmation and replace a section within one transaction when a
+  student confirms a switch. Drops apply only to the signed-in student’s enrollment while the drop period is open.
 - [Store](../src/store.py) manages SQLite connections and translates enrollment
   records into catalog availability. A write transaction
   acquires the database writer lock before the session and enrollment checks.

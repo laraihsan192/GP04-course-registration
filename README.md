@@ -91,7 +91,8 @@ results, and any unverified checks in [the testing record](docs/testing.md).
 
 ## Incremental development
 
-- [v0.1.0-design](https://github.com/laraihsan192/group04-course-registration/releases/tag/v0.1.0-design) — Reviewed design for demo sign-in and course search.
+- [Final release v1.0.0](https://github.com/laraihsan192/group04-course-registration/tree/v1.0.0) — Tagged integrated demo.
+- [v0.1.0-design](https://github.com/laraihsan192/group04-course-registration/tree/v0.1.0-design) — Reviewed design for demo sign-in and course search.
 - [Sign-in and course-search prototype](https://github.com/laraihsan192/group04-course-registration/tree/feature/sign-in-course-search) — Extra progress toward `v0.1.0`. Its six baseline tests passed when rerun during reconciliation.
 
 ## Contributions
@@ -101,10 +102,10 @@ contributed to the following parts of the project.
 
 | Team member | What they did | Commits |
 | --- | --- | ---: |
-| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 23 |
-| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 18 |
-| Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. Added the [catalog reset test](https://github.com/laraihsan192/group04-course-registration/pull/27) and [linked it to FR-02](https://github.com/laraihsan192/group04-course-registration/pull/28). | 19 |
-| Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 31 |
+| Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 19 |
+| Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 13 |
+| Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. Added the [catalog reset test](https://github.com/laraihsan192/group04-course-registration/pull/27) and [linked it to FR-02](https://github.com/laraihsan192/group04-course-registration/pull/28). | 14 |
+| Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 32 |
 
 
 Counts reflect unique non-merge commits reachable from `main` as of this README update.

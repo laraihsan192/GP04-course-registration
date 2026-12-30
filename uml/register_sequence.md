@@ -3,7 +3,8 @@
 ![Registration sequence diagram](rendered/registration_sequence.svg)
 
 [UC3](../docs/use_case_descriptions.md#uc3-register-for-section) uses one
-SQLite write transaction to check requirements and insert the enrollment.
+SQLite write transaction to check eligibility and insert an enrollment or
+replace the existing section.
 The writer lock prevents concurrent requests from claiming the same last seat.
 A rejection returns its reason and leaves enrollment records unchanged.
 

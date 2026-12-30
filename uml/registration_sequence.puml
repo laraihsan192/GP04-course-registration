@@ -19,7 +19,7 @@ else Valid form token
     store -> db : End transaction without a write
     routes --> browser : 303 Sign-in
   else Active session
-    routes -> rules : register(connection, student, section_id, registration_open)
+    routes -> rules : register(connection, student, section_id, registration_open,\n  drop_open, confirm_repeat, switch_from)
     activate rules
     rules -> rules : Check period, section and current enrollment
     opt Initial checks passed
