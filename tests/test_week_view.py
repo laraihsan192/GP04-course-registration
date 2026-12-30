@@ -42,3 +42,12 @@ class WeekGridTests(unittest.TestCase):
             week_grid([scheduled, unscheduled]),
             week_grid([scheduled]),
         )
+
+    def test_back_to_back_classes_do_not_overlap_in_grid(self):
+        week = week_grid([
+            meeting("Sunday", "10:00", "11:15"),
+            meeting("Sunday", "11:15", "12:30"),
+        ])
+        first, second = week["days"][0]["blocks"]
+
+        self.assertEqual(first["top"] + first["height"], second["top"])
