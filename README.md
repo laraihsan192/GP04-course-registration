@@ -103,7 +103,7 @@ contributed to the following parts of the project.
 | --- | --- | ---: |
 | Lara Ihssan Toma | Defined the project scope and assumptions, drafted the requirements, and created the initial incremental development plan. | 23 |
 | Leen Munther Hasan | Created the course and section data model, updated the architecture and incremental plan, and started the traceability matrix and development log. | 6 |
-| Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. Added the [catalog reset test](https://github.com/laraihsan192/group04-course-registration/pull/27) and [linked it to FR-02](https://github.com/laraihsan192/group04-course-registration/pull/28). | 4 |
+| Leen Tawfiq Hosary | Drafted the system architecture and created the use case and registration sequence diagrams. Added the [catalog reset test](https://github.com/laraihsan192/group04-course-registration/pull/27) and [linked it to FR-02](https://github.com/laraihsan192/group04-course-registration/pull/28). | 9 |
 | Leen Wael Albitar | Updated the README, implemented demo sign-in and course search, and added automated tests. | 31 |
 
 
