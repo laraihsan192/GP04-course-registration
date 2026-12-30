@@ -32,3 +32,13 @@ class WeekGridTests(unittest.TestCase):
             ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
         )
         self.assertEqual(week["days"][-1]["blocks"][0]["start"], "10:00")
+
+ 
+    def test_unscheduled_class_does_not_change_week_grid(self):
+        scheduled = meeting("Sunday", "10:00", "11:15")
+        unscheduled = meeting(None, None, None)
+
+        self.assertEqual(
+            week_grid([scheduled, unscheduled]),
+            week_grid([scheduled]),
+        )
