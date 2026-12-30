@@ -9,6 +9,29 @@
     </div>
     <div class="campus-illustration" aria-hidden="true"></div>
   </div>
+  {% if seat_alerts %}
+  <section id="seat-alerts" class="seat-alerts" aria-labelledby="seat-alert-heading">
+    <h2 id="seat-alert-heading">Seat alerts</h2>
+    <ul>
+      {% for alert in seat_alerts %}
+      <li>
+        <div>
+          <strong>{{ alert.code }} · {{ alert.name }} · Section {{ alert.number }}</strong>
+          {% if alert.notified %}
+          <p>A seat opened. <a href="{{ url_for('catalog', q=alert.code) }}">Check current availability</a>.</p>
+          {% else %}
+          <p>Waiting for a seat to open.</p>
+          {% endif %}
+        </div>
+        <form method="post" action="{{ url_for('remove_seat_alert', section_id=alert.section_id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="secondary" aria-label="{{ 'Dismiss' if alert.notified else 'Cancel' }} seat alert for {{ alert.code }} section {{ alert.number }}">{{ 'Dismiss' if alert.notified else 'Cancel alert' }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   {% if meetings %}
   {% if week %}
   <div class="week" style="--days: {{ week.days|length }}" aria-hidden="true">

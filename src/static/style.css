@@ -88,11 +88,14 @@ button {
 }
 
 button:hover { background: #124736; color: white; }
+button.secondary { background: white; color: var(--accent); }
+button.secondary:hover { background: var(--accent-light); }
 button.drop { background: white; color: var(--danger); border-color: #d99c93; }
 button.drop:hover { background: #fbeae7; }
 
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
 .sign-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr); max-width: 1000px; margin: min(7vh, 60px) auto 0; overflow: hidden; }
+.sign-in-campus { display: block; width: 100%; height: auto; align-self: center; }
 .sign-in-content { padding: clamp(28px, 6vw, 66px); }
 .sign-in h1 { margin-bottom: 28px; }
 .sign-in label { margin-bottom: 16px; }
@@ -161,6 +164,12 @@ td form { margin: 0; }
 .tag { display: inline-block; font-weight: 700; color: var(--danger); margin: 0 8px 5px 0; }
 .enrolled-tag { display: inline-block; padding: 4px 10px; border-radius: 20px; background: var(--accent-light); color: var(--accent); font-weight: 700; }
 .empty { background: var(--card); border: 1px dashed #8a9b91; border-radius: 16px; padding: 27px; text-align: center; }
+.seat-alerts { margin-bottom: 24px; padding: 16px 22px; background: var(--accent-light); border-radius: 16px; }
+.seat-alerts h2 { margin: 0 0 8px; }
+.seat-alerts ul { list-style: none; margin: 0; padding: 0; }
+.seat-alerts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 10px 0; }
+.seat-alerts li + li { border-top: 1px solid var(--line); }
+.seat-alerts p { margin: 4px 0 0; }
 .week { display: grid; grid-template-columns: 52px repeat(var(--days), minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 10px; gap: 0 6px; box-shadow: var(--shadow); }
 .week h3 { font-size: .88rem; margin: 0 0 12px; text-align: center; overflow-wrap: anywhere; }
 .track { position: relative; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 72px); }
@@ -171,7 +180,7 @@ td form { margin: 0; }
 @media screen and (max-width: 700px) {
   .site-header, main { padding-left: 16px; padding-right: 16px; }
   .sign-in { grid-template-columns: 1fr; margin-top: 0; }
-  .sign-in .campus-illustration { grid-row: 1; min-height: 152px; }
+  .sign-in-campus { grid-row: 1; max-width: 260px; justify-self: center; margin-top: 24px; border-radius: 12px; }
   .timetable-hero { grid-template-columns: 1fr; }
   .timetable-hero .campus-illustration { min-height: 120px; }
   .week { display: none; }
@@ -207,6 +216,7 @@ td form { margin: 0; }
   .timetable-hero .campus-illustration,
   .timetable-heading a,
   .timetable-hero ~ .week,
+  .timetable-hero ~ .seat-alerts,
   .timetable-hero ~ .table-surface .list th:last-child,
   .timetable-hero ~ .table-surface .list td:last-child {
     display: none;

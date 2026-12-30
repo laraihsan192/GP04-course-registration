@@ -166,13 +166,18 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
             if student is None:
                 return redirect(url_for("sign_in"))
             sections = store.search(connection, query, student)
+            watched_sections = {
+                alert["section_id"] for alert in store.seat_alerts(connection, student)
+                if not alert["notified"]
+            }
             if registration_open and section_id is not None and 0 < section_id <= SQLITE_MAX_ID:
                 choice = store.registration_choice(connection, student, section_id)
                 if choice and (choice["current_id"] is None and choice["passed"]
                                or drop_open and choice["current_id"] not in (None, section_id)):
                     confirmation = choice
         return render_template("catalog.html", student=student, query=query,
-                               sections=sections, confirmation=confirmation, section_id=section_id)
+                               sections=sections, confirmation=confirmation, section_id=section_id,
+                               watched_sections=watched_sections)
 
     @app.get("/timetable")
     def timetable():
@@ -181,16 +186,32 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
             if student is None:
                 return redirect(url_for("sign_in"))
             meetings = store.timetable(connection, student)
+            alerts = store.seat_alerts(connection, student)
         return render_template("timetable.html", student=student, meetings=meetings,
-                               week=week_grid(meetings))
+                               week=week_grid(meetings), seat_alerts=alerts)
+
+    @app.post("/seat-alert/<int:section_id>")
+    def watch_seat(section_id):
+        return change_enrollment(
+            section_id, enrollment.watch_seat,
+            "Seat alert saved. Check My timetable for updates.",
+            url_for("catalog", q=request.form.get("q", "")), registration_open,
+        )
+
+    @app.post("/seat-alert/<int:section_id>/remove")
+    def remove_seat_alert(section_id):
+        return change_enrollment(
+            section_id, enrollment.remove_seat_alert, "Seat alert removed.",
+            url_for("timetable", _anchor="seat-alerts"),
+        )
 
     @app.post("/register/<int:section_id>")
     def register(section_id):
         query = request.form.get("q", "")
         try:
             return change_enrollment(
-                section_id, enrollment.register, registration_open,
-                "Registration successful.", url_for("catalog", q=query),
+                section_id, enrollment.register, "Registration successful.",
+                url_for("catalog", q=query), registration_open,
                 drop_open=drop_open, switch_from=request.form.get("switch_from", type=int),
                 confirm_repeat=request.form.get("confirm_repeat") == "yes",
             )
@@ -200,11 +221,11 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
     @app.post("/drop/<int:section_id>")
     def drop(section_id):
         return change_enrollment(
-            section_id, enrollment.drop, drop_open,
-            "Section dropped successfully.", url_for("timetable"),
+            section_id, enrollment.drop, "Section dropped successfully.",
+            url_for("timetable"), drop_open,
         )
 
-    def change_enrollment(section_id, operation, period_open, success_message, destination, **options):
+    def change_enrollment(section_id, operation, success_message, destination, *args, **options):
         if section_id > SQLITE_MAX_ID:
             abort(404)
         try:
@@ -212,7 +233,7 @@ def create_app(database=None, *, registration_open=None, drop_open=None):
                 student = current_student(connection)
                 if student is None:
                     return redirect(url_for("sign_in"), code=303)
-                result = operation(connection, student, section_id, period_open, **options)
+                result = operation(connection, student, section_id, *args, **options)
         except enrollment.EnrollmentRejected as error:
             flash(str(error), "error")
         else:

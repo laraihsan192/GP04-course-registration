@@ -88,10 +88,15 @@ def register(connection, student, section_id, registration_open, *,
             "UPDATE enrollment SET section_id = ? WHERE student = ? AND section_id = ?",
             (section_id, student, current_id),
         )
-        return "Section switched successfully."
-    if target["passed"] and not confirm_repeat:
-        raise RegistrationConfirmationRequired
-    connection.execute("INSERT INTO enrollment VALUES (?, ?)", (student, section_id))
+        notify_seat_available(connection, current_id)
+        message = "Section switched successfully."
+    else:
+        if target["passed"] and not confirm_repeat:
+            raise RegistrationConfirmationRequired
+        connection.execute("INSERT INTO enrollment VALUES (?, ?)", (student, section_id))
+        message = "Registration successful."
+    remove_seat_alert(connection, student, section_id)
+    return message
 
 
 def drop(connection, student, section_id, drop_open):
@@ -103,3 +108,42 @@ def drop(connection, student, section_id, drop_open):
     )
     if not deleted.rowcount:
         raise EnrollmentRejected("You are not enrolled in this section.")
+    notify_seat_available(connection, section_id)
+
+
+def watch_seat(connection, student, section_id, registration_open):
+    if not registration_open:
+        raise EnrollmentRejected("Registration period is closed.")
+    target = store.registration_choice(connection, student, section_id)
+    if target is None:
+        raise EnrollmentRejected("Section was not found.")
+    if target["current_id"] == section_id:
+        raise EnrollmentRejected("You are already enrolled in this section.")
+    seats = connection.execute(
+        f"SELECT {store.REMAINING} FROM section AS s WHERE s.id = ?", (section_id,)
+    ).fetchone()[0]
+    if seats > 0:
+        raise EnrollmentRejected("This section already has an available seat. Refresh the catalog to register.")
+    connection.execute(
+        """INSERT INTO seat_alert (student, section_id) VALUES (?, ?)
+           ON CONFLICT (student, section_id) DO UPDATE SET notified = 0""",
+        (student, section_id),
+    )
+
+
+def remove_seat_alert(connection, student, section_id):
+    connection.execute(
+        "DELETE FROM seat_alert WHERE student = ? AND section_id = ?",
+        (student, section_id),
+    )
+
+
+def notify_seat_available(connection, section_id):
+    connection.execute(
+        f"""UPDATE seat_alert SET notified = 1
+            WHERE section_id = ? AND notified = 0
+            AND EXISTS (
+                SELECT 1 FROM section AS s WHERE s.id = ? AND {store.REMAINING} > 0
+            )""",
+        (section_id, section_id),
+    )

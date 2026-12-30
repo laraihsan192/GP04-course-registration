@@ -42,6 +42,12 @@ SCHEMA = (
         token TEXT PRIMARY KEY, student TEXT NOT NULL REFERENCES student(username),
         expires INTEGER NOT NULL
     )""",
+    """CREATE TABLE IF NOT EXISTS seat_alert (
+        student TEXT NOT NULL REFERENCES student(username),
+        section_id INTEGER NOT NULL REFERENCES section(id),
+        notified INTEGER NOT NULL DEFAULT 0 CHECK (notified IN (0, 1)),
+        PRIMARY KEY (student, section_id)
+    )""",
     "CREATE INDEX IF NOT EXISTS enrollment_section ON enrollment(section_id)",
 )
 
@@ -160,6 +166,18 @@ def registration_choice(connection, student, section_id):
            WHERE s.id = ?""",
         (student, student, section_id),
     ).fetchone()
+
+
+def seat_alerts(connection, student):
+    return connection.execute(
+        """SELECT a.section_id, a.notified, s.number, c.code, c.name
+           FROM seat_alert AS a
+           JOIN section AS s ON s.id = a.section_id
+           JOIN course AS c ON c.code = s.code
+           WHERE a.student = ?
+           ORDER BY a.notified DESC, c.code, s.number, s.id""",
+        (student,),
+    ).fetchall()
 
 
 def timetable(connection, student):

@@ -34,6 +34,11 @@ class Enrollment <<table>> {
   +student: Text [PK, FK]
   +section_id: Integer [PK, FK]
 }
+class SeatAlert <<table>> {
+  +student: Text [PK, FK]
+  +section_id: Integer [PK, FK]
+  +notified: Boolean
+}
 class PassedCourse <<table>> {
   +student: Text [PK, FK]
   +code: Text [PK, FK]
@@ -56,6 +61,8 @@ class "store" as store <<module>> {
 }
 Student "1" -- "0..*" Enrollment
 Section "1" -- "0..*" Enrollment
+Student "1" -- "0..*" SeatAlert
+Section "1" -- "0..*" SeatAlert
 Course "1" -- "0..*" Section
 Section "1" *-- "0..*" MeetingTime
 Student "1" -- "0..*" LoginSession

@@ -5,6 +5,8 @@
 A course can have several sections. Each section has its own capacity,
 preseeded sample occupancy and zero or more scheduled meetings. The catalog
 displays the section’s capacity minus sample occupancy and active enrollments.
+A seat alert links one student to one section and records whether a seat
+has since opened.
 
 The [editable class and data model](class_model.puml) shows SQLite tables,
 keys, relationships, and the store and enrollment operations. The

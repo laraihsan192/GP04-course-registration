@@ -110,3 +110,16 @@ Section 01 to Section 03 left only Section 03 in the timetable grid and table.
 Safari’s A4 print preview showed the meeting table with its headings and
 omitted enrollment controls and the screen grid. Drop behavior was covered
 by the automated suite for this update.
+
+### Seat availability alerts
+
+All 46 automated tests passed. The alert tests verify that a drop or a
+confirmed switch notifies only subscribed students, that a cancelled alert
+stays cancelled, and that an alert is visible after signing in again. They
+also check that an alert doesn't enroll the student, that registering clears
+their alert, and that anonymous requests and invalid forms are rejected.
+
+Desktop Safari verified the square sign-in illustration and the full-section
+**Notify me** control. The pending alert appeared on **My timetable** and
+could be cancelled there. Seat release and delivery were verified in the
+automated suite.
