@@ -43,15 +43,15 @@ class Prerequisite <<table>> {
   +required_code: Text [PK, FK]
 }
 class "enrollment" as rules <<module>> {
-  +register(connection, student, section_id, registration_open)
+  +register(connection, student, section_id, registration_open, drop_open, confirm_repeat, switch_from)
   +drop(connection, student, section_id, drop_open)
   +verify_prerequisites(connection, student, course)
   +check_seats(connection, section_id)
-  +check_conflicts(connection, student, section_id)
+  +check_conflicts(connection, student, section_id, current_id)
 }
 class "store" as store <<module>> {
   +write(connection)
-  +search(connection, query)
+  +search(connection, query, student)
   +timetable(connection, student)
 }
 Student "1" -- "0..*" Enrollment
@@ -63,6 +63,6 @@ Student "1" -- "0..*" PassedCourse
 Course "1" -- "0..*" PassedCourse
 Course "1" -- "0..*" Prerequisite : target course
 Course "1" -- "0..*" Prerequisite : required course
-rules ..> Enrollment : inserts or removes
+rules ..> Enrollment : creates, switches, or removes
 store ..> Enrollment : reads
 @enduml

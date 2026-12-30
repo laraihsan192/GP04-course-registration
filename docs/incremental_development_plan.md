@@ -14,7 +14,7 @@ after merging.
 
 The requirement IDs come from the [requirements document](requirements.md).
 The links below point to available design, code, and tests. The version names
-describe the planned checkpoints. The existing tag is `v0.1.0-design`.
+describe the planned checkpoints. The published tags are `v0.1.0-design` and [`v1.0.0`](https://github.com/laraihsan192/group04-course-registration/tree/v1.0.0).
 
 | Version | Type | Capability / Scope | Deliverable / Evidence | Requirements / Design Links |
 | --- | --- | --- | --- | --- |
@@ -23,8 +23,8 @@ describe the planned checkpoints. The existing tag is `v0.1.0-design`.
 | `v0.2.0-design` | Design | Section registration and enrollment checks | Registration flow with success and rejection paths | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Registration sequence](../uml/register_sequence.md) |
 | `v0.2.0` | Working | Section registration and enrollment checks | Registration demo, passing automated enrollment and last-seat tests | FR-03–06, NFR-01 (enrollment access), NFR-02 · [Enrollment](../src/enrollment.py), [Tests](../tests/test_enrollment.py) |
 | `v0.3.0-design` | Design | Drop a section and view the semester timetable | Drop flow and timetable design | FR-07–08, NFR-01 · [Drop flow](use_case_descriptions.md#uc7-drop-section), [Architecture](architecture.md) |
-| `v0.3.0` | Working | Drop a section and view the semester timetable | Implemented and tested on the Phase 3 branch. Review, merge, and tag pending. | FR-07–08, NFR-01 · [Enrollment](../src/enrollment.py), [Timetable](../src/templates/timetable.html), [Tests](../tests/test_enrollment.py) |
-| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, final diagrams, demo video, and presentation slides | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [Integration tests](../tests/test_enrollment.py) and final demonstration |
+| `v0.3.0` | Working | Drop a section and view the semester timetable | Implemented, tested, and merged into the final release. | FR-07–08, NFR-01 · [Enrollment](../src/enrollment.py), [Timetable](../src/templates/timetable.html), [Tests](../tests/test_enrollment.py) |
+| `v1.0.0` | Final release | Complete student registration workflow | End-to-end demo, passing tests, and final diagrams. The demo video and presentation slides are separate submission deliverables. | All requirement IDs · [Traceability](traceability_matrix.md), [Testing](testing.md), [Integration tests](../tests/test_enrollment.py) and final demonstration |
 
 ## v0.1.0-design — Sign-in and course search
 

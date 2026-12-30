@@ -41,8 +41,9 @@ query matches the entire catalog. 3a. Zero matches shows an empty-result message
 - **Primary actor** — Student. **Requirements** — FR-03 through FR-06 and NFR-01 through NFR-02.
 - **Precondition** — The student is signed in and has selected a section from the catalog.
 - **Trigger** — The student clicks Register for the selected section.
-- **Success postcondition** — Exactly one new enrollment exists for the student and
-  section and the available seat count decreases by one.
+- **Success postcondition** — The student is enrolled in the selected section and
+  its available seat count decreases by one. A switch also releases the previous
+  section’s seat in the same transaction.
 
 1. The system verifies the form token and starts a SQLite write transaction.
 2. The system resolves the student from the active session and checks the
@@ -55,7 +56,8 @@ query matches the entire catalog. 3a. Zero matches shows an empty-result message
    to switch and identifies the section that would be dropped. A switch requires
    both periods to be open and keeps the original seat until the new section
    passes validation. Confirmation reruns steps 1–5.
-7. The system inserts the enrollment, commits, and redirects to the catalog
+7. The system inserts the enrollment or replaces the current section, commits,
+   and redirects to the catalog
    with a confirmation and the current seat count.
 
 **Alternatives.** 1a. An invalid form is rejected. 2a. An inactive session opens
