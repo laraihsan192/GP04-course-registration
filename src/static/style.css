@@ -96,12 +96,10 @@ button.drop:hover { background: #fbeae7; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
 .sign-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr); max-width: 1000px; margin: min(7vh, 60px) auto 0; overflow: hidden; }
 .sign-in-campus { display: block; width: 100%; height: auto; align-self: center; }
-.sign-in-content { padding: clamp(28px, 6vw, 66px); }
+.sign-in-content { align-self: center; padding: clamp(28px, 6vw, 66px); }
 .sign-in h1 { margin-bottom: 28px; }
 .sign-in label { margin-bottom: 16px; }
 .sign-in button { width: 100%; }
-.demo-accounts { margin-top: 20px; color: var(--muted); font-size: .9rem; }
-.demo-accounts summary { cursor: pointer; color: var(--accent); font-weight: 650; }
 .campus-illustration {
   min-height: 240px;
   background: #e8e5d2 url("campus-illustration.jpg") 63% center / cover no-repeat;

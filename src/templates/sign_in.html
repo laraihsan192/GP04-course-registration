@@ -3,7 +3,7 @@
 {% block content %}
 <section class="panel sign-in">
   <div class="sign-in-content">
-    <h1>Demo student sign-in</h1>
+    <h1>Student sign-in</h1>
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     <form method="post">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
@@ -11,14 +11,6 @@
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
       <button>Sign in</button>
     </form>
-    <details class="demo-accounts">
-      <summary>Demo accounts</summary>
-      <ul>
-        <li><code>leen</code> / <code>demo-student</code> — Try enrolling in CS201 or AI301.</li>
-        <li><code>S1002</code> / <code>demo123</code> — Try enrolling in CS201 or claiming the last seat in STAT201.</li>
-        <li><code>S1003</code> / <code>demo123</code> — Try enrolling in CS201 to see the missing-prerequisite message.</li>
-      </ul>
-    </details>
   </div>
   <img class="sign-in-campus" src="{{ url_for('static', filename='sign-in-campus.jpg') }}" width="1254" height="1254" alt="">
 </section>
