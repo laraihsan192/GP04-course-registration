@@ -402,7 +402,8 @@ class EnrollmentTests(unittest.TestCase):
     def test_logout_revokes_session_and_expiry_is_enforced_server_side(self):
         client = self.student()
         response = self.action(client, "/logout")
-        self.assertIn(b"Demo student sign-in", response.data)
+        self.assertIn(b"<h1>Student sign-in</h1>", response.data)
+        self.assertNotIn(b"demo-student", response.data)
         with store.connect(self.database) as connection:
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM login_session").fetchone()[0], 0)
         client = self.student()
